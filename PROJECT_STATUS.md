@@ -1,0 +1,55 @@
+# Project status
+
+## Current phase
+
+Phase 3A — historical task linkage and methodology design. Completed on 25 November 2026. The draft protocol and ethics clarification must be reviewed before any implementation or preparation of experimental records.
+
+## Phase 1 completed on 25 November 2026
+
+- Inspected the existing Git repository and preserved its tracked .gitattributes file.
+- Created the requested folder structure, root files and research, requirements and development templates.
+- Checked tool versions and verified repository contents and ignore rules.
+
+## Phase 2.1–2.4 completed on 25 November 2026
+
+- Verified Homebrew Python 3.11.18 on arm64 at `/opt/homebrew/bin/python3.11` and pip 26.2.2 in the isolated project `.venv`.
+- Configured dependency groups, exact dependency pins, Ruff, mypy, pytest, coverage and portable VS Code settings.
+- Verified package imports and dependency integrity. Pytest collected zero tests.
+- Verified Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1.
+
+## Phase 2.5–2.10 completed on 25 November 2026
+
+- Reviewed all 32 foundation files and verified the lock, portable settings and archive ignore rules.
+- Confirmed the author-linked ZIP in Appendix E.3 and recorded source provenance, a pinned code schema and preliminary eligibility considerations.
+- Verified the manually downloaded ZIP by SHA-256 and member CRC, extracted JSON while excluding AppleDouble sidecars, and audited all 18,234 records. See the [source audit](docs/research/dataset_source_audit.md).
+
+## Phase 3A completed on 25 November 2026
+
+- Compared official historical snapshots and the author supplement with archived suite and task identifiers and literal user-task prompts.
+- Verified partial task ID and text linkage. The producing revision and full historical semantics remain unresolved.
+- Drafted trusted context, paired policies, eligibility, independent reference decisions, sampling, evaluation and threat model. See the [methodology](docs/research/methodology.md).
+
+## Pending tasks
+
+- Review the research question, draft requirements and threat model.
+- Confirm record eligibility and applicable terms, and clarify the ethics methodology before secondary-data processing, derived annotation or evaluation.
+- Finalise the decision protocol, reference labelling, metrics and analysis plan before evaluation.
+- Begin implementation after the next phase is approved.
+
+## Known risks and blockers
+
+The Python 3.11 discovery blocker is resolved using the verified Homebrew executable. The archive audit is complete. The producing version, embedded third-party terms, and the sufficiency of evidence for action-level reference labels remain unresolved. See the [risk register](docs/development/risk_register.md).
+
+## Development decision log
+
+On 25 November 2026, repository setup was limited to documentation and placeholders. AgentDojo was recorded as the primary source at the publication level. Phase 2.1–2.4 records dependency declarations in pyproject.toml and exact resolved versions in requirements.lock. See the [decision log](docs/development/decision_log.md).
+
+## Planned milestones
+
+| Milestone | Date or gate |
+| --- | --- |
+| Repository foundation | Completed 25 November 2026 |
+| Requirements, literature and methodology review | Date pending user approval |
+| Gateway design and implementation | Date pending review and phase approval |
+| Offline comparison and reporting | Date pending ethics, provenance and protocol confirmation |
+| Final dissertation and project handover | Date pending project schedule |

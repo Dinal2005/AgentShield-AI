@@ -1,0 +1,83 @@
+# AgentShield AI: Design and Evaluation of a Context-Aware Security Gateway for Authorising AI-Agent Tool Actions
+
+605IT — Individual Computing Science Project
+BSc (Hons) Computing Science, Coventry University London
+
+## Project overview
+
+AgentShield AI is a proposed gateway that returns an authorisation decision and explanation for an AI agent's proposed tool action. The research compares a static tool-permission policy with a context-aware policy using existing published records, subject to ethics and methodology confirmation.
+
+## Research problem
+
+Tool-level permission can permit a tool for a task without specifying the individual operations, resources or destinations authorised by the user. The study asks how these policies differ when applied to the same in-scope proposed actions.
+
+## Research aim
+
+Design an explainable gateway and evaluate the trade-off between allowing unauthorised actions and blocking authorised actions under the two policies.
+
+## Research objectives
+
+1. Review relevant literature and specify requirements and trust boundaries.
+2. Design a static baseline and a context-aware authorisation policy with traceable decisions.
+3. Establish the provenance and eligibility of published material and define a reproducible comparison protocol.
+4. Compare decisions on eligible records and report limitations after the evaluation is approved.
+
+See [research objectives](docs/research/research_objectives.md) for identifiers and planned evidence.
+
+## Planned architecture
+
+A FastAPI endpoint would accept a proposed action validated by Pydantic. A policy evaluator would apply a fixed tool and operation allowlist. The context-aware policy would also check verified task purpose, resource scope and destination constraints. The gateway would return a decision and reason. A planned PostgreSQL persistence layer would record selected policy versions and decision metadata, subject to data minimisation review. An offline evaluation would use existing published records as inputs for decision comparison.
+
+## Planned technology stack
+
+| Area | Tools |
+| --- | --- |
+| API and validation | Python 3.11, FastAPI, Pydantic |
+| Persistence and migrations | PostgreSQL 16, SQLAlchemy, Alembic |
+| Testing | pytest |
+| Offline evaluation and reporting | Pandas, scikit-learn, Matplotlib |
+| Local infrastructure | Docker Compose |
+| Optional interface | React, TypeScript |
+
+## Research and ethics constraints
+
+Use secondary research data only and preserve source provenance. Do not generate a new research dataset or LLM conversations, execute prompt-injection attacks, interact with live external tool services, fabricate findings or commit confidential university documents. The approved source audit covers acquisition, provenance and structural inspection. Secondary-data processing, derived labels and evaluation remain pending methodology clarification and approval.
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| `backend/`, `frontend/` | Planned API and optional interface |
+| `datasets/raw/`, `datasets/processed/` | Local research material, excluded from Git |
+| `datasets/metadata/` | Versioned, shareable provenance metadata |
+| `docs/research/`, `docs/requirements/` | Research planning and requirements |
+| `docs/architecture/`, `docs/evaluation/` | Planned design and evaluation documentation |
+| `docs/development/` | Development history, decisions and risks |
+| `experiments/`, `scripts/` | Reserved for approved later phases |
+| `tests/unit/`, `tests/integration/` | Reserved for automated tests |
+
+## Current development status
+
+Phase 1 established the repository and documentation. Phase 2.1–2.4 configured the local development environment. Phase 2.5–2.10 verified the author-provided AgentDojo ZIP and structurally audited all 18,234 JSON records in the ignored raw data directory. Phase 3A corroborated some historical task prompts and drafted the research methodology for approval. See the [source audit](docs/research/dataset_source_audit.md), [historical linkage review](docs/research/historical_task_linkage.md) and [project status](PROJECT_STATUS.md) for dates and the next approval gate.
+
+## Local development environment
+
+The reference setup was verified on Apple Silicon macOS using Homebrew Python 3.11.18 at `/opt/homebrew/bin/python3.11` and pip 26.2.2 inside `.venv`. To reproduce it on the verified platform, run these commands from the repository root with a verified Python 3.11 interpreter on your PATH.
+
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.lock
+.venv/bin/python -m pip check
+```
+
+[pyproject.toml](pyproject.toml) declares core, research and development dependencies and configures Ruff, mypy, pytest and coverage. [requirements.lock](requirements.lock) pins the complete resolved dependency set for Python 3.11 on macOS arm64. Resolve and verify the dependency groups again before adopting a different platform.
+
+The VS Code workspace settings use `.venv` with the Python and Ruff extensions. If VS Code already has an interpreter selected for this workspace, use **Python: Select Interpreter** to choose the one in `.venv`.
+
+Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 2.1–2.4 test suite is empty.
+
+Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. PostgreSQL 16 configuration is planned for the database architecture phase.
+
+## Primary reference
+
+Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer, M., and Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents*. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track. [NeurIPS proceedings](https://proceedings.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html).

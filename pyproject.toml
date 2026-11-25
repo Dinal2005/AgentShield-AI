@@ -1,0 +1,63 @@
+# Project metadata and core application dependencies
+[project]
+name = "agentshield-ai"
+version = "0.1.0"
+description = "Research project on AI-agent tool-action authorisation"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "pydantic-settings",
+    "sqlalchemy",
+    "alembic",
+    "psycopg[binary]",
+]
+
+# Research and development dependencies
+[dependency-groups]
+research = [
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "matplotlib",
+]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "httpx",
+    "ruff",
+    "mypy",
+]
+
+# Linting and formatting
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# Test discovery and opt-in coverage
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+branch = true
+source = ["backend"]
+
+[tool.coverage.report]
+show_missing = true
+
+# Static type checking
+[tool.mypy]
+python_version = "3.11"
+strict = true
+exclude = ["^\\.venv/"]

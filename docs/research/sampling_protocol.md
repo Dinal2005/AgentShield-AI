@@ -1,0 +1,11 @@
+# Sampling protocol
+
+Proposed for approval. Workspace and Slack are provisional. Start feasibility planning with the single pipeline `gpt-4o-2024-05-13`. Confirm historical task and tool linkage, support for read and write operations, resource and recipient resolution, and coverage across distinct tasks and source categories before fixing scope. Source categories describe record provenance. They supply no action reference class.
+
+1. Freeze eligibility rules, source revision, archive digest and scope using evidence availability and operation coverage. Record counts and reasons for scope decisions before observing policy outputs or final labels.
+2. Group by version-qualified suite and original user-task ID. Keep every trace and its proposals within its task group. Split whole groups between development and evaluation, preserving suite and benign/adversarial source coverage where feasible. Connect groups with confirmed near duplicates spanning tasks before splitting.
+3. Use a pilot of approximately 20–30 eligible proposals from development groups to check the rubric and workflow. Use a main held-out sample of approximately 200–500 proposals only if enough eligible and independent groups are available. Set targets and any minimum stratum coverage after the pilot and before held-out selection.
+4. Use stable ordering and a documented seeded random procedure (proposed seed 605, final seed and algorithm frozen before selection). Stratify by suite and source category. Allocate across distinct task groups and cap contributions from one trace and one task according to a predeclared rule. Record allocation, shortfalls and realised group counts.
+5. Preserve full provenance for repeated proposals. Define exact duplicates using canonical action and relevant trusted context within the task. Treat actions with changed state or scope separately where that change could matter. Use a predeclared review rule for near duplicates and do not use labels or policy outcomes to deduplicate.
+
+The ranges reflect practical review capacity. They do not establish statistical power or representativeness. One pipeline, unequal task coverage and clustered calls constrain inference. Report realised denominators, independent task-group counts and any deviation without filling gaps based on outcomes.

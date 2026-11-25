@@ -1,0 +1,19 @@
+# Development decision log
+
+| ID | Date | Decision | Rationale |
+| --- | --- | --- | --- |
+| D-001 | 25 November 2026 | Preserve the existing Git history and .gitattributes. | The initial commit already establishes version control. |
+| D-002 | 25 November 2026 | Limit Phase 1 to the repository scaffold and planning documentation. | Implementation and evaluation are later phases. |
+| D-003 | 25 November 2026 | Record AgentDojo at the publication level and defer record selection. | Artifact eligibility and permitted use depend on the detailed ethics methodology. |
+| D-004 | 25 November 2026 | Ignore raw and processed data by directory and retain empty folder markers in Git. | Keep local research artifacts outside version control. |
+| D-005 | 25 November 2026 | Use Homebrew Python 3.11.18 and a Git-ignored project .venv. | Use the required Python version with isolated packages. |
+| D-006 | 25 November 2026 | Declare core, research and development dependencies in pyproject.toml and freeze the resolved macOS arm64 environment in requirements.lock. Use the Psycopg binary extra. | Record exact dependency versions and import the driver using its bundled client libraries. |
+| D-007 | 25 November 2026 | Share portable VS Code settings while ignoring other workspace-local editor files. | Standardise interpreter selection, testing and Ruff settings across checkouts. |
+| D-008 | 25 November 2026 | Propose the foundation Git checkpoint for approval. | The 32 project files were reviewed before the source audit. The index remained untouched. |
+| D-009 | 25 November 2026 | Pause automatic acquisition at the Drive confirmation and retain the author-linked ZIP as the intended source. | The official Zenodo item is a software deposit with its own version and integrity metadata. |
+| D-010 | 25 November 2026 | Use v0.1.35 only as a pinned source-code schema reference. | The released conversation archive still requires direct schema verification. |
+| D-011 | 25 November 2026 | Extract only the JSON members after ZIP preflight and retain the untouched original. | AppleDouble sidecars are archival metadata outside the structural audit and include executable flags. |
+| D-012 | 25 November 2026 | Ignore the pre-existing root runs.zip duplicate and keep the canonical original under datasets/raw. | Both identical archives are excluded from normal Git staging. |
+| D-013 | 25 November 2026 | Treat exact literal request matches as partial linkage evidence. | The archive lacks version metadata and includes user IDs absent from inspected historical sources. |
+| D-014 | 25 November 2026 | Propose Workspace and Slack with one provisional pipeline and task-group separation. | The archive provides structural coverage, while historical semantics and independent judgement remain pending. |
+| D-015 | 25 November 2026 | Propose a fixed suite-level tool-operation allowlist and an independent reference protocol. | Both policies receive identical proposals and the held-out decisions remain isolated from tuning. |
