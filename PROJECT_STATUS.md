@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 3A — historical task linkage and methodology design. Completed on 25 November 2026. The draft protocol and ethics clarification must be reviewed before any implementation or preparation of experimental records.
+Phase 4A — core domain, strict validation, registry and policy configuration. Completed on 25 November 2026. Static engine implementation awaits user approval. Sampling, annotation and evaluation require separate research approval.
 
 ## Phase 1 completed on 25 November 2026
 
@@ -29,12 +29,22 @@ Phase 3A — historical task linkage and methodology design. Completed on 25 Nov
 - Verified partial task ID and text linkage. The producing revision and full historical semantics remain unresolved.
 - Drafted trusted context, paired policies, eligibility, independent reference decisions, sampling, evaluation and threat model. See the [methodology](docs/research/methodology.md).
 
+## Phase 3B completed on 25 November 2026
+
+- Documented the proposed modular monolith, stable requirements, policy designs, API, schema, security, offline pipeline, dashboard, diagrams and planned tests. See the [architecture](docs/architecture/system_architecture.md) and [implementation plan](docs/development/implementation_plan.md).
+
+## Phase 4A completed on 25 November 2026
+
+- Implemented the core data contracts and registry validation. Verified 109 synthetic software unit cases and strict typing.
+- Recorded Phase 4A verification and partial requirement status. No research measurements were taken.
+- Recorded the provisional 11 December 2026 submission deadline and 10 December 2026 internal target from the revised proposal. Confirm both against the official assessment submission page.
+
 ## Pending tasks
 
 - Review the research question, draft requirements and threat model.
 - Confirm record eligibility and applicable terms, and clarify the ethics methodology before secondary-data processing, derived annotation or evaluation.
 - Finalise the decision protocol, reference labelling, metrics and analysis plan before evaluation.
-- Begin implementation after the next phase is approved.
+- Implement the static engine after the next phase is approved.
 
 ## Known risks and blockers
 

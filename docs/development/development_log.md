@@ -35,3 +35,19 @@ Verified the manually acquired 61,030,209-byte ZIP, recorded the local SHA-256 a
 ## 25 November 2026 — Phase 3A
 
 Reviewed the official conference supplement and dated AgentDojo snapshots as source data. Verified partial literal task-prompt correspondence and documented uncovered IDs and version limitations. Drafted the trusted-context design, paired policy comparison, eligibility, reference decisions, sampling, metrics and threat model pending approval. Verified the archive digest and Git exclusions. No benchmark, annotation, sample selection, LLM call, policy implementation or experimental measurement occurred.
+
+## 25 November 2026 — Phase 3A brief reconciliation
+
+Reviewed the expanded brief against checkpoint 7893467. Added research-objective traceability, scope rationale for Banking and Travel, held-out evaluation safeguards, paired statistical method rationale, performance target status, residual threats and verified APA references. Preserved historical linkage findings and the project milestone table.
+
+## 25 November 2026 — Phase 3B
+
+Drafted the requirements baseline, modular monolith, two policy designs, database and API contracts, security and offline research boundaries, ten Mermaid diagrams, optional dashboard, verification matrix and accelerated implementation plan. Preserved the Phase 3A working changes and the original milestone schedule. This phase produced design documentation only.
+
+## 25 November 2026 — Phase 4A
+
+Implemented immutable proposal, context, scope and decision contracts under backend/domain, a declarative registry under backend/registry, and immutable policy configuration under backend/policies. The architectural clarifications document the decoded input boundary, single-operation tool definitions, bounded argument shapes, digest semantics and controlled context provenance.
+
+The synthetic-only pytest inventory is 33 proposal cases, 14 context and scope cases, 38 registry and policy configuration cases, and 24 decision cases. Both pytest runs collected and passed 109 tests, with zero failed and zero skipped. Backend statement coverage was 385/385 (100%) and branch coverage 83/84 (98.81%). The uncovered branch is the implicit fall-through of exhaustive ArgumentKind matching, which cannot be reached using a validated enum. Ruff lint and format checks, strict mypy on backend and tests, and pip check passed. These are software verification observations.
+
+The revised proposal dates are provisional. The internal target is 10 December 2026 and submission is recorded as 11 December 2026, pending the official assessment page. Phase 4A used no archive records as fixtures and performed no policy evaluation or research measurement.

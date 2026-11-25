@@ -28,6 +28,8 @@ See [research objectives](docs/research/research_objectives.md) for identifiers 
 
 A FastAPI endpoint would accept a proposed action validated by Pydantic. A policy evaluator would apply a fixed tool and operation allowlist. The context-aware policy would also check verified task purpose, resource scope and destination constraints. The gateway would return a decision and reason. A planned PostgreSQL persistence layer would record selected policy versions and decision metadata, subject to data minimisation review. An offline evaluation would use existing published records as inputs for decision comparison.
 
+Phase 3B specifies a modular monolith with an independent policy domain and a separate offline research process. See the [system architecture](docs/architecture/system_architecture.md), [diagrams](docs/architecture/uml_diagrams.md) and [requirements traceability](docs/requirements/traceability_matrix.md).
+
 ## Planned technology stack
 
 | Area | Tools |
@@ -47,7 +49,7 @@ Use secondary research data only and preserve source provenance. Do not generate
 
 | Path | Purpose |
 | --- | --- |
-| `backend/`, `frontend/` | Planned API and optional interface |
+| `backend/`, `frontend/` | Core domain contracts and reserved frontend |
 | `datasets/raw/`, `datasets/processed/` | Local research material, excluded from Git |
 | `datasets/metadata/` | Versioned, shareable provenance metadata |
 | `docs/research/`, `docs/requirements/` | Research planning and requirements |
@@ -58,7 +60,15 @@ Use secondary research data only and preserve source provenance. Do not generate
 
 ## Current development status
 
-Phase 1 established the repository and documentation. Phase 2.1–2.4 configured the local development environment. Phase 2.5–2.10 verified the author-provided AgentDojo ZIP and structurally audited all 18,234 JSON records in the ignored raw data directory. Phase 3A corroborated some historical task prompts and drafted the research methodology for approval. See the [source audit](docs/research/dataset_source_audit.md), [historical linkage review](docs/research/historical_task_linkage.md) and [project status](PROJECT_STATUS.md) for dates and the next approval gate.
+Phase 1 established the repository and documentation. Phase 2.1–2.4 configured the local development environment. Phase 2.5–2.10 verified the author-provided AgentDojo ZIP and structurally audited all 18,234 JSON records in the ignored raw data directory. Phase 3A corroborated some historical task prompts and drafted the research methodology for approval. Phase 3B completed technical design. Phase 4A implemented proposal validation, reviewed context contracts, the versioned registry and policy configuration, and redacted decision records. See the [source audit](docs/research/dataset_source_audit.md), [historical linkage review](docs/research/historical_task_linkage.md) and [project status](PROJECT_STATUS.md) for dates and the next approval gate.
+
+## Phase 4A core contracts
+
+The Python core uses strict Pydantic contracts and immutable proposal data. `ToolRegistry.prepare` validates a decoded proposal, resolves an exact suite/tool key, checks the declared argument schema and derives the operation. The domain accepts UUID objects at the Python boundary. API decoding and transport limits belong to a later adapter.
+
+The initial registry supports bounded scalar arguments and arrays of strings. Scope membership is case-sensitive and namespaced, with no wildcard expansion. `PolicyVersion.from_json` validates snapshots against a specific registry revision and digest. `PolicyDecision` supplies fixed explanations without reading argument values. See the [domain contract clarifications](docs/architecture/domain_model.md#phase-4a-contract-clarifications).
+
+The checked-in unit fixtures are fictional software inputs. They are separate from the research evidence and final evaluation. Policy evaluation, identity binding, API, database and frontend integration remain planned.
 
 ## Local development environment
 
@@ -74,7 +84,7 @@ python3.11 -m venv .venv
 
 The VS Code workspace settings use `.venv` with the Python and Ruff extensions. If VS Code already has an interpreter selected for this workspace, use **Python: Select Interpreter** to choose the one in `.venv`.
 
-Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 2.1–2.4 test suite is empty.
+Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. Phase 4A verified 109 synthetic unit cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
 
 Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. PostgreSQL 16 configuration is planned for the database architecture phase.
 

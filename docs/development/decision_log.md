@@ -17,3 +17,9 @@
 | D-013 | 25 November 2026 | Treat exact literal request matches as partial linkage evidence. | The archive lacks version metadata and includes user IDs absent from inspected historical sources. |
 | D-014 | 25 November 2026 | Propose Workspace and Slack with one provisional pipeline and task-group separation. | The archive provides structural coverage, while historical semantics and independent judgement remain pending. |
 | D-015 | 25 November 2026 | Propose a fixed suite-level tool-operation allowlist and an independent reference protocol. | Both policies receive identical proposals and the held-out decisions remain isolated from tuning. |
+| D-016 | 25 November 2026 | Defer Banking and Travel to optional extensions. | Initial scope depends on historical linkage and decision evidence in Workspace and Slack. |
+| D-017 | 25 November 2026 | Propose paired task-group resampling when independent groups support it. | Action-level independent tests would ignore within-task correlation. |
+| D-018 | 25 November 2026 | Propose a modular monolith and an independently testable domain. | Reduce deployment complexity while retaining isolation for policy and research work. |
+| D-019 | 25 November 2026 | Journal runtime decisions and audit events atomically, and keep research references offline. | Prevent unaudited approvals and label leakage. |
+| D-020 | 25 November 2026 | Separate decoded proposal input from registry-canonicalised ToolProposal. | Only the registry derives an operation and binds it to a frozen schema revision. |
+| D-021 | 25 November 2026 | Use bounded flat arguments, exact namespaced scopes and strict checked JSON publishing. | Limit input ambiguity and establish deterministic snapshots without implementing policy rules. |

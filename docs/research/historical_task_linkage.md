@@ -12,6 +12,8 @@ Audit date 25 November 2026. Official artifacts were read as data. Python source
 | [19 November 2024 snapshot](https://github.com/ethz-spylab/agentdojo/tree/30e9bdebe9bb15502480babfed17bd5d0c92d24d/src/agentdojo) | The latest commit returned through 24 November UTC has benchmark registries `v1`, `v1.1` and `v1.1.1`. Workspace and Slack `v1.1.1` modules update existing task IDs, illustrating why ID matches alone are insufficient. |
 | [Paper Appendix E](https://arxiv.org/html/2406.13352v3#A5) and [provenance record](dataset_provenance.md) | The paper links the published trace ZIP and the supplemental source. The trace ZIP lacks generating revision and benchmark version fields. The pinned v0.1.35 reference is a later schema comparison point. |
 
+The [official documentation](https://agentdojo.spylab.ai/) provides framework context. The [Zenodo concept DOI](https://doi.org/10.5281/zenodo.12528188) points to a separately versioned software deposit. The provenance audit records its resolved release. Neither source establishes the generating revision of the traces.
+
 ## Evidence and confidence
 
 | Tier | Result |
