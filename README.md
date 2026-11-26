@@ -132,6 +132,19 @@ AGENTSHIELD_RUN_POSTGRES_TESTS=1 .venv/bin/python -m pytest -q
 
 The integration fixture downgrades and rebuilds only `agentshield_test` on port 55433. Tests are skipped when the opt-in flag is absent. See the [database design](docs/architecture/database_design.md) for role separation, journal transactions and process-local lifecycle limits.
 
+## Phase 6 local dashboard
+
+Start the PostgreSQL-backed API using the local setup above. In a second terminal, run:
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open `http://127.0.0.1:5173` and enter a locally provisioned demonstration credential. Operator access covers proposals and owned decision lookup. The auditor credential also unlocks audit and policy metadata. The dashboard uses live API data and keeps the credential and session history in memory. Research evaluation pending.
+
+The [demonstration guide](docs/development/frontend_demo.md) includes verification commands, screenshots and known limitations.
+
 ## Local development environment
 
 The reference setup was verified on Apple Silicon macOS using Homebrew Python 3.11.18 at `/opt/homebrew/bin/python3.11` and pip 26.2.2 inside `.venv`. To reproduce it on the verified platform, run these commands from the repository root with a verified Python 3.11 interpreter on your PATH.

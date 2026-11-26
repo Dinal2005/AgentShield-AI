@@ -85,3 +85,9 @@ Both pytest runs collected and passed 281 software cases, comprising all 228 exi
 Verified checkpoint 004 at 3ece5b52e5688dd80c0df00b1b0baac6d233118c. Started the dedicated PostgreSQL 16.15 Compose service on loopback port 55432. Applied Alembic revision 0001_operational_journal and provisioned fictional metadata and a restricted runtime role. Alembic check reported no new upgrade operations. Used a separate disposable database on port 55433 for destructive migration and rollback verification.
 
 Both database-enabled pytest runs passed 305 tests, comprising 281 existing, six new unit and 18 new PostgreSQL integration cases. Zero failures or skips. Backend statement coverage was 1465/1507 (97.21%) and branch coverage 296/320 (92.50%). Ruff, strict mypy, pip check and the lock comparison passed. Verified two separate loopback Uvicorn processes and retrieval of persisted fictional decisions and events after API restart. No research measurement was made.
+
+## 26 November 2026 — Phase 6
+
+Implemented the seven-page local React dashboard above checkpoint 005. The gateway and migrations were left unchanged. Browser fixtures passed 12 cases. The live Chrome demonstration verified auditor and operator separation, PostgreSQL-backed decision retrieval, fictional ALLOW and DENY, audit detail and the API outage state. Screens were checked at 375, 768, 1024 and 1440 pixels.
+
+Type checking, lint, build and package audit passed. Two PostgreSQL-enabled pytest runs passed 305 cases each, including 18 database integration cases. Coverage recorded 97.21% of statements and 92.50% of branches. Ruff lint and format checks, strict mypy, pip check, Alembic current and Alembic check passed. Both archive copies matched the recorded SHA-256. The demonstration inserted fictional operational decisions. Research preparation and evaluation remain subject to approval. See the [demonstration guide](frontend_demo.md).

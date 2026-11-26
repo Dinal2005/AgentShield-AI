@@ -9,3 +9,7 @@ Use separate runtime and provisioning database roles, environment-based configur
 PostgreSQL runs in the dedicated `agentshield` Compose project on `127.0.0.1:55432` with named volume `agentshield_postgres_data`. Port 55432 was chosen because the usual local PostgreSQL ports were already in use. The image is pinned to `postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d`. The verified arm64 server reports PostgreSQL 16.15. A separate disposable Compose project uses port 55433 for integration tests.
 
 The host FastAPI process uses the restricted runtime role. Alembic and provisioning use the distinct owner role. Explicit `AGENTSHIELD_STORAGE=postgres` requires usable settings, migration and approved snapshots at startup. Runtime readiness probes the database and journal tables. A failing database cannot cause fallback to the memory adapter. The previous memory mode remains available for isolated verification. Synchronous write work runs in the existing worker thread, and synchronous GET endpoints also use worker threads.
+
+## Phase 6 loopback topology
+
+Chrome connects to Vite on `127.0.0.1:5173` for development or `127.0.0.1:4173` for local build preview. Vite proxies the six dashboard endpoint patterns to FastAPI on `127.0.0.1:8000` by default. The PostgreSQL profile continues to use port `55432` on loopback. The integration check used port `8016` for FastAPI and preserved the existing demo volume. See the [demonstration guide](../development/frontend_demo.md).

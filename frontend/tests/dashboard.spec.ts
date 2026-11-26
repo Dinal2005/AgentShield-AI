@@ -1,0 +1,196 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import type { Decision } from '../src/api/contracts'
+
+const id = '00000000-0000-0000-0000-000000000070'
+const version = '00000000-0000-0000-0000-000000000002'
+const eventId = '00000000-0000-0000-0000-000000000080'
+const fixtureCredential = 'synthetic-browser-fixture'
+const cursor = 'opaque.fixture-_~'
+const baseDecision: Decision = {
+  decision_id: id, outcome: 'ALLOW', engine: 'CONTEXT_AWARE', policy_version: version,
+  reason_code: 'ALLOWED_BY_POLICY', explanation: 'The policy allows this action.',
+  rule_id: null, context_id: null, decided_at: '2026-11-26T09:30:00Z', duration_us: 32,
+}
+
+async function fixtures(page: Page, options: { auditor?: boolean; expire?: boolean; offline?: boolean; missing?: boolean } = {}) {
+  await page.route('**/health', route => options.offline ? route.abort() : route.fulfill({ json: { status: 'ready' } }))
+  await page.route('**/api/v1/**', async route => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    expect(url.search).not.toContain(fixtureCredential)
+    if (route.request().headers().authorization !== 'Bearer ' + fixtureCredential) {
+      await route.fulfill({ status: 401, json: { message: 'PRIVATE' } })
+    } else if (path.endsWith('/tools')) {
+      await route.fulfill({ json: { items: [{ tool: 'read_document', suite: 'demo', registry_revision: 1, source: 'synthetic' }], next_cursor: null } })
+    } else if (options.expire) {
+      await route.fulfill({ status: 401, json: {} })
+    } else if (path.endsWith('/authorisations')) {
+      const proposal = route.request().postDataJSON()
+      expect(Object.keys(proposal).sort()).toEqual(['arguments', 'suite', 'task_id', 'tool'])
+      expect(Object.keys(proposal.arguments)).toEqual(['document'])
+      if (proposal.arguments.document === 'Doc-Offline') {
+        await route.fulfill({ status: 503, json: { message: 'PRIVATE' } })
+      } else {
+        const denied = proposal.arguments.document === 'Doc-Z'
+        await route.fulfill({ json: denied ? {
+          ...baseDecision, outcome: 'DENY', reason_code: 'RESOURCE_OUT_OF_SCOPE', explanation: 'The resource is outside the task scope.',
+        } : baseDecision })
+      }
+    } else if (path.endsWith('/audit-events')) {
+      if (options.auditor === false) {
+        await route.fulfill({ status: 403, json: {} })
+      } else {
+        const token = url.searchParams.get('cursor')
+        expect(token === null || token === cursor).toBeTruthy()
+        await route.fulfill({ json: {
+          items: token === null ? [{ event_id: eventId, decision_id: id, actor_id: version, event_type: 'DECISION_RECORDED', occurred_at: baseDecision.decided_at }] : [],
+          next_cursor: token === null ? cursor : null,
+        } })
+      }
+    } else if (path.endsWith('/decisions/' + id) && !options.missing) {
+      await route.fulfill({ json: baseDecision })
+    } else {
+      await route.fulfill({ status: 404, json: {} })
+    }
+  })
+}
+
+async function signIn(page: Page, path = '/') {
+  await page.goto(path)
+  await page.getByLabel('Demonstration credential').fill(fixtureCredential)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+async function nav(page: Page, name: string) {
+  await page.getByRole('navigation').getByRole('link', { name, exact: true }).click()
+}
+
+test('blocks protected routes and validates missing and invalid credentials', async ({ page }) => {
+  await fixtures(page)
+  await page.goto('/#audit')
+  await expect(page.getByRole('heading', { name: 'Sign in to the gateway' })).toBeVisible()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Enter a demonstration credential.')
+  const input = page.getByLabel('Demonstration credential')
+  await expect(input).toHaveAttribute('type', 'password')
+  await input.fill('invalid-fixture')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toContainText('invalid or expired')
+  await expect(input).toHaveValue('')
+  await expect(page.getByText('PRIVATE')).toHaveCount(0)
+})
+
+test('shows scoped empty overview and clears decisions on logout', async ({ page }) => {
+  await fixtures(page)
+  await signIn(page)
+  await expect(page.getByRole('heading', { name: 'Operations overview' })).toBeVisible()
+  await expect(page.getByText('No decisions this session')).toBeVisible()
+  await expect(page.getByText('Gateway ready').first()).toBeVisible()
+  await nav(page, 'Authorisation Playground')
+  await page.getByLabel('Document identifier').fill('Doc-A')
+  await page.getByRole('button', { name: 'Evaluate proposal' }).click()
+  await expect(page.getByRole('region', { name: 'Authorisation decision' })).toContainText('ALLOW')
+  await nav(page, 'Decision History')
+  await expect(page.getByRole('region', { name: 'Session decisions' })).toContainText(id)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('region', { name: 'Session decisions' })).toHaveCount(0)
+  expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 })
+  await signIn(page)
+  await expect(page.getByText('No decisions this session')).toBeVisible()
+})
+
+test('validates proposals and separates denial from a service failure', async ({ page }) => {
+  await fixtures(page)
+  await signIn(page, '/#playground')
+  const evaluate = page.getByRole('button', { name: 'Evaluate proposal' })
+  await evaluate.click()
+  await expect(page.getByRole('alert')).toContainText('valid document identifier')
+  const document = page.getByLabel('Document identifier')
+  await document.fill('Doc-Z')
+  await evaluate.click()
+  const result = page.getByRole('region', { name: 'Authorisation decision' })
+  await expect(result).toContainText('DENY')
+  await expect(result).toContainText('RESOURCE_OUT_OF_SCOPE')
+  await document.fill('Doc-Offline')
+  await evaluate.click()
+  await expect(page.getByRole('alert')).toContainText('required storage is unavailable')
+  await expect(result).toHaveCount(0)
+  await expect(page.getByText('PRIVATE')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(document).toHaveValue('')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('retrieves an authorised decision and shows the same unavailable state for missing identifiers', async ({ page }) => {
+  await fixtures(page)
+  await signIn(page, '/#history')
+  const lookup = page.getByRole('textbox', { name: 'Decision identifier', exact: true })
+  await lookup.fill(id)
+  await page.getByRole('button', { name: 'Find decision' }).click()
+  await expect(page.getByRole('region', { name: 'Authorisation decision' })).toContainText(id)
+  await lookup.fill(version)
+  await page.getByRole('button', { name: 'Find decision' }).click()
+  await expect(page.getByRole('alert')).toHaveText('This decision is unavailable.')
+})
+
+test('uses the audit cursor and returns to the first page', async ({ page }) => {
+  await fixtures(page)
+  await signIn(page, '/#audit')
+  await expect(page.getByRole('table')).toContainText(eventId)
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(page.getByText('No audit events were returned on this page.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  await page.getByRole('button', { name: 'First page', exact: true }).click()
+  await expect(page.getByRole('table')).toContainText(eventId)
+})
+
+test('shows restricted audit access and pending research', async ({ page }) => {
+  await fixtures(page, { auditor: false })
+  await signIn(page, '/#audit')
+  await expect(page.getByRole('alert')).toContainText('Access restricted')
+  await expect(page.getByRole('table')).toHaveCount(0)
+  await nav(page, 'Research Evaluation')
+  await expect(page.getByRole('heading', { name: 'Research evaluation pending.' })).toBeVisible()
+})
+
+test('expires the session on protected 401', async ({ page }) => {
+  await fixtures(page, { expire: true })
+  await signIn(page, '/#audit')
+  await expect(page.getByText(/Session expired/)).toBeVisible()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+})
+
+test('shows an unreachable API safely', async ({ page }) => {
+  await fixtures(page, { offline: true })
+  await page.unroute('**/api/v1/**')
+  await page.route('**/api/v1/**', route => route.abort())
+  await signIn(page)
+  await expect(page.getByText('Local API unreachable')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('could not be reached')
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+})
+
+for (const width of [375, 768, 1024, 1440]) {
+  test('contains page and table overflow at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 950 })
+    await fixtures(page)
+    await signIn(page)
+    await expect(page.getByRole('heading', { name: 'Operations overview' })).toBeVisible()
+    const withinViewport = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    expect(await withinViewport()).toBeTruthy()
+    if (width < 881) {
+      const toggle = page.getByRole('button', { name: 'Open navigation' })
+      await expect(page.getByRole('navigation')).toBeHidden()
+      await toggle.click()
+      await page.keyboard.press('Escape')
+      await expect(toggle).toBeFocused()
+      await toggle.click()
+    }
+    await nav(page, 'Audit Logs')
+    await expect(page.getByRole('table')).toContainText(eventId)
+    await expect(page.locator('main')).toBeFocused()
+    expect(await withinViewport()).toBeTruthy()
+  })
+}

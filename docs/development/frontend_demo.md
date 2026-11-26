@@ -1,0 +1,61 @@
+# Phase 6 local demonstration
+
+Implemented and verified on 26 November 2026 on Apple Silicon macOS. Baseline Git checkpoint 005 is `98a6f0b1ebe85a49f6cd8b98e0473dbb165c3c15`.
+
+## Versions
+
+Node 24.21.0 and npm 11.19.0 were used. Direct packages are React 19.3.1, React DOM 19.3.1, Lucide React 1.81.0, Vite 8.4.0, Vite React plugin 6.3.0, TypeScript 7.0.2, Oxlint 1.95.0 and Playwright Test 1.65.1. Type packages are Node 26.6.11, React 19.3.3 and React DOM 19.3.0. The frontend lockfile records transitive versions and Node engine metadata.
+
+## Run locally
+
+1. Follow the [PostgreSQL mode and bearer provisioning instructions](../../README.md#phase-5b-local-postgresql-mode). Use separate ephemeral credentials and register the operator and auditor digests in the API process environment. Use the existing migrated and provisioned fictional demonstration configuration.
+2. Launch `AGENTSHIELD_STORAGE=postgres .venv/bin/python -m backend.api` from the repository root with the database and digest configuration already available.
+3. From a separate shell run `npm --prefix frontend ci` and `npm --prefix frontend run dev`. Open `http://127.0.0.1:5173`. If the API uses another loopback port, set the Vite process variable `AGENTSHIELD_FRONTEND_API_ORIGIN` to its origin. The optional browser variable `VITE_API_BASE_URL` accepts a loopback HTTP or HTTPS origin for explicitly configured direct access. Keep credentials in the sign-in form and server-side provisioning.
+4. Use an auditor credential to demonstrate audit and policy metadata. In the playground, use the default demo task and submit `Doc-A`, then `Doc-Z`. Expect ALLOW and DENY respectively. Retrieve the decision by UUID and inspect the audit record. An operator can look up its own decisions and receives an access-restricted audit response.
+5. Sign out and stop the API and Vite processes. PostgreSQL and its volume can remain running. Clear the credentials from the shell when finished.
+
+## Verification evidence
+
+| Check | Result |
+| --- | --- |
+| Frontend | 12 Playwright Chrome cases passed. TypeScript strict checking, Oxlint and Vite production build passed. npm audit reported zero known vulnerabilities. |
+| Backend | 305 tests passed on both PostgreSQL-enabled runs, including all 18 database integration cases, with zero skips or failures. Statement coverage 97.21%, branch coverage 92.50%. Ruff lint and format, strict mypy and pip check passed. |
+| Database | Dedicated loopback demo service healthy on port 55432. PostgreSQL migration `0001_operational_journal` at head and Alembic check detected no schema drift. The isolated test service was stopped after verification with volumes retained. |
+| Live browser | Chrome on Vite port 5173 and PostgreSQL-backed FastAPI port 8016. Verified readiness and live OpenAPI paths, sign-in, registry loading, ALLOW and DENY, owned lookup, audit and policy retrieval, operator audit restriction, foreign decision concealment, sign-out, storage clearing and API outage handling. |
+| Responsive and accessibility | Rendered at 375, 768, 1024 and 1440 pixels. Checked viewport overflow, keyboard scrolling in the narrow audit table, visible focus, keyboard open and Escape dismissal of mobile navigation, labelled controls, status and error messages and textual outcome indicators. Sampled contrast ratios were 4.86:1 for the primary button and at least 7.61:1 for secondary text and both outcome labels. Full accessibility conformance remains unverified. |
+
+The test commands from the repository root were:
+
+```sh
+npm --prefix frontend run typecheck
+npm --prefix frontend run lint
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend audit
+AGENTSHIELD_RUN_POSTGRES_TESTS=1 .venv/bin/python -m pytest -q
+AGENTSHIELD_RUN_POSTGRES_TESTS=1 .venv/bin/python -m pytest --cov=backend --cov-report=term-missing
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy backend tests
+.venv/bin/python -m pip check
+.venv/bin/python -m alembic current
+.venv/bin/python -m alembic check
+shasum -a 256 runs.zip datasets/raw/runs.zip
+git diff --check
+```
+
+PostgreSQL tests require the isolated configuration documented in the README. Browser tests use installed Google Chrome. Their fixtures replace network calls only in test pages. An additional local browser run used the real endpoints with temporary credentials and created fictional operational records.
+
+## Screenshots
+
+The screenshots were captured from the live application with fictional demonstration records.
+
+| Screen | Evidence |
+| --- | --- |
+| Sign in and overview | [Sign in](../evaluation/phase6-screenshots/01-sign-in.png), [Overview](../evaluation/phase6-screenshots/02-overview.png) |
+| Playground | [ALLOW](../evaluation/phase6-screenshots/03-playground-allow.png), [DENY](../evaluation/phase6-screenshots/04-playground-deny.png) |
+| History and audit | [Decision history](../evaluation/phase6-screenshots/05-decision-history.png), [Audit](../evaluation/phase6-screenshots/06-audit.png) |
+| Information pages | [Policy comparison](../evaluation/phase6-screenshots/07-policy-comparison.png), [Research pending](../evaluation/phase6-screenshots/08-research-pending.png), [System information](../evaluation/phase6-screenshots/09-system.png) |
+| Mobile navigation | [Open menu at 375 px](../evaluation/phase6-screenshots/10-mobile-navigation.png) |
+
+The overview totals are scoped to session submissions. The health contract does not expose the active persistence mode. Audit cursor navigation covers the caller's accessible page. A browser abort does not roll back an accepted backend request. No research results are available. Sample preparation, reference decision creation and paired evaluation require separate approval.

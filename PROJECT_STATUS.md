@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5B — PostgreSQL infrastructure and transactional persistence. Completed on 26 November 2026. Production identity and durable context lifecycle remain pending. Sampling, annotation and evaluation require separate research approval.
+Phase 6 — Local React and TypeScript dashboard. Implemented and verified on 26 November 2026. Production identity and durable context lifecycle remain pending. Sampling, annotation and evaluation require separate research approval. See the [demonstration and verification guide](docs/development/frontend_demo.md).
 
 ## Phase 1 completed on 25 November 2026
 

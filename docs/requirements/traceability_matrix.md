@@ -111,3 +111,17 @@ SEC-001 and SEC-002 remain passing. FR-010 and optional frontend work remain pen
 | NFR-008 | Verified dedicated PostgreSQL 16 Compose service and two loopback API starts. | Deployment hardening and operational monitoring. |
 
 The opt-in suite is tests/integration/test_postgres_journal.py. No research record was used. FR-010 remains gated.
+
+## Phase 6 verification
+
+| Requirement | Implementation | Evidence and boundaries |
+| --- | --- | --- |
+| FR-007, FR-011 | Playground, decision result and history | T-09 Chrome fixture and live ALLOW, DENY and UUID retrieval. HTTP failures have distinct presentation. |
+| FR-008, FR-009, NFR-002 | Audit UI and bearer session | T-05, T-06 and T-09. Live restricted operator, principal isolation and sign-out, plus fixture-tested opaque pagination. |
+| FR-010, FR-011 | Research evaluation | T-09 verifies the pending state. Offline evaluation requires approval. |
+| FR-012, NFR-001 | Fixed proposal fields and scoped routes | T-05, T-09 and T-10. Browser sends only the approved proposal envelope and exposes no tool execution. |
+| NFR-006 | Engine duration label | T-09 checks the display path. Research timing remains pending T-08. |
+| NFR-007 | Navigation, forms, controls and tables | T-09 Chromium viewport checks and keyboard navigation. Full accessibility review remains open. |
+| NFR-008 | Loopback Vite, FastAPI and PostgreSQL | T-10 live demonstration and backend integration checks. |
+
+See the [demonstration guide](../development/frontend_demo.md) for evidence and verification commands.

@@ -1,15 +1,19 @@
-# Optional dashboard
+# Dashboard design
 
-Proposed presentation only. A navigation rail on wide screens collapses to an accessible menu on narrow screens. A primary heading and state summary lead each page, with details and filters below.
+Implemented on 26 November 2026 in Phase 6. The dashboard is a separate browser client of the existing local FastAPI service. It keeps gateway policy evaluation, persistence and offline research outside the browser.
 
-| View | Component responsibility and data |
+| Page | Implementation and data scope |
 | --- | --- |
-| Overview | Link to system status and recent authorised decision summaries. Use health and permitted decision details provided by the demonstration flow. |
-| Authorisation demonstration | Submit synthetic proposals for a provisioned demonstration task through POST authorisations. Clearly show validation errors separately from DENY outcomes. |
-| Policy comparison | Display active policy versions from GET policies and the two returned decisions for the same synthetic input. |
-| Decision history | Store a bounded session list of decision IDs and fetch individual decisions with GET decisions. |
-| Audit records | Auditor-only paginated list from GET audit-events. |
-| Evaluation results | Read an approved local aggregate export. Show an empty state when none is available. |
-| System information | Display GET health status and supported registry details from GET tools. |
+| Overview | Live readiness, demonstration registry metadata from sign-in, up to 50 recent session submissions, ALLOW and DENY counts, mean engine duration and up to three accessible audit events from the first API page |
+| Authorisation Playground | The registered synthetic `demo/read_document` form, document identifier, task UUID, JSON preview, reset and gateway decision. The backend selects the operational policy and trusted task context. |
+| Decision History | Principal-scoped UUID lookup, session submissions, a shareable local route with the opaque decision UUID and a clipboard control |
+| Audit Logs | Up to eight events per page for the authenticated auditor's principal. The browser passes the opaque cursor verbatim and retrieves redacted decision detail through the same ownership check. |
+| Policy Comparison | Educational comparison and a fictional scope example. Version metadata uses the auditor endpoint. |
+| Research Evaluation | Pending state with planned metric groups. The page has no results import or calculation. |
+| System Information | Runtime readiness and separate documentation about architecture and storage. The readiness schema does not report the active storage mode. |
 
-Use readable role and status labels beyond colour, visible focus, keyboard operation and live announcements for result changes. Use responsive cards or horizontally scrollable labelled tables, preserve heading order and expose loading, error, retry and empty states. Keep runtime and research operational without a frontend.
+`src/App.tsx` owns session and hash navigation. `src/operations.tsx` and `src/information.tsx` contain the page features. `src/ui.tsx` supplies cancellable loading, error and decision components. `src/api/` owns the typed contract and transport. `src/style.css` defines the theme and responsive behaviour, and `public/shield.svg` holds the original local brand asset. `tests/` contains synthetic Playwright fixtures.
+
+The dark navy theme uses tokenised surfaces, blue controls, restrained red and green states, a system type stack and monospace identifiers. Text and icons identify decision outcomes. The navigation rail becomes a keyboard-operable menu on narrow screens. Forms use visible labels and feedback, route changes focus the main landmark, and bounded table regions can scroll horizontally. There is no motion-dependent interaction.
+
+Follow the [demonstration guide](../development/frontend_demo.md) for local startup, exact versions and verification. The current accessibility evidence covers selected WCAG 2.2 AA principles. A full screen-reader, display zoom and contrast audit remains open.

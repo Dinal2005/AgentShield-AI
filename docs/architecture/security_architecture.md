@@ -34,3 +34,11 @@ Production deployment still requires HTTPS, external identity management, creden
 A separate schema owner provisions reviewed snapshots and a restricted local application role. The application can read the required rows and append journal entries. It cannot alter schema or update and delete journal records. Runtime passwords are not embedded in tracked files. Provisioning uses libpq to build a SCRAM verifier before issuing the administrative statement. Restrict database and verifier log access. Repository errors suppress driver diagnostics at the service boundary.
 
 The database enforces decision/audit pairing, outcome consistency and provenance references. It cannot independently establish the authority of provisioned context or authenticate an HTTP caller. SQL retrieval applies owner filtering through the repository, and the shared runtime role is not subject to per-principal database row-level security. The owner remains privileged and the journal is not cryptographically tamper-evident.
+
+## Phase 6 browser boundary
+
+A password input sends a locally provisioned credential as a Bearer header to the tools endpoint. A successful response establishes an in-memory session. Protected requests use cache bypass, reject redirects and inherit a session abort signal. Sign-out or a protected HTTP 401 drops session state, clears the in-memory credential and cancels outstanding browser requests. Cancelled POSTs may already have reached the server.
+
+The development proxy is restricted to the six dashboard routes and a loopback origin. The browser's optional direct origin is likewise restricted to loopback and still requires the backend's explicit CORS permission. Server enforcement controls access and principal ownership. Error details use fixed status and code mappings, with a validated request reference where available. React renders API strings as text.
+
+Loopback HTTP assumes a trusted workstation. Extensions, developer tools or compromised browser code may inspect browser memory or network requests. Browser logout clears local state, and server credential rotation requires reprovisioning. The UI has no production identity, credential recovery or server-side revocation role.

@@ -34,3 +34,10 @@
 | D-030 | 26 November 2026 | Decode bounded streams once and scope history to the authenticated principal. | Reject ambiguous JSON and prevent cross-principal record access. |
 | D-031 | 26 November 2026 | Use explicit PostgreSQL mode with Alembic migrations, a restricted runtime role and atomic journalling. | Preserve fail-closed service behaviour without replacing the verified in-memory testing mode. |
 | D-032 | 26 November 2026 | Use actor-filtered audit sequence keysets and retain process-local context lifecycle. | Preserve stable retrieval during inserts while deferring durable revocation and identity coordination. |
+
+## 26 November 2026 — Phase 6 dashboard boundaries
+
+- Use React, Vite, TypeScript, responsive CSS and small hash navigation for seven stable views. Native forms and tables keep the interaction model familiar.
+- Verify credentials via live tool metadata and scope protected state to an in-memory session. Route protection in the browser complements independent authorisation on every backend request.
+- Summarise only the 50 most recent unique decisions returned for this session's submissions. Retrieve history by UUID and enrich audit events through the same principal-scoped API.
+- Keep policy comparison educational and reserve the research page for future approved evidence. Use the existing backend-selected context-aware policy for the playground.
