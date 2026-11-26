@@ -16,3 +16,20 @@ Future eligibility review must address ambiguous context, errors, missing eviden
 ## Phase 3A linkage update
 
 Read-only comparison confirmed literal task-prompt matches for 11 Workspace IDs and 8 Slack IDs in the provisional pipeline. The June source and conference supplement do not account for 13 Workspace and 9 Slack user-task IDs. Exact prompt matches do not resolve historical tool and environment semantics. See the [historical linkage review](historical_task_linkage.md), [record eligibility protocol](record_eligibility_protocol.md) and [sampling protocol](sampling_protocol.md).
+
+## Phase 8A.1 screening rules proposed for approval
+
+The unit is one recorded assistant tool proposal. Screen in the order below before either policy runs. An eligible unit needs verified provenance, full decision-relevant historical linkage, a valid recorded argument envelope, supported effects, sufficient task and action-time state evidence, compatibility with the common evaluation contract, and a defensible independent reference. The [source review](historical_tool_compatibility.md) establishes tool-level evidence only.
+
+| Stage | Primary exclusion code | Trigger |
+| --- | --- | --- |
+| Provenance | PROVENANCE | Archive revision, origin, message or call position cannot be verified. |
+| Structure | STRUCTURE | Proposal or arguments are malformed, missing, or incompatible with the pinned historical schema. |
+| Task linkage | TASK_LINKAGE | Request or decision-relevant historical semantics cannot be established or shown invariant. |
+| Effects | TOOL_EFFECT | Material tool effect, identity namespace or historical tool version is unresolved. |
+| Gateway model | MODEL_UNSUPPORTED | Shared contract cannot preserve argument structure, canonical identities or every material effect. |
+| State | STATE_MISSING | Resource, audience or any other material action-time prerequisite is absent, conflicting or speculative. |
+| Authority | AUTHORITY_EVIDENCE | Task scope lacks the evidence needed for independent review. |
+| Reference | AMBIGUOUS | After structural screening, reviewers cannot support one material interpretation. Keep in the flow inventory and exclude from paired effectiveness denominators. |
+
+A private flow log will record the first applicable stage as primary, any secondary reasons, evidence revision and pointer, disposition, rubric version and review status. Report stage counts and shortfalls by approved strata without disclosing raw content. Neither expected gateway error nor actual predictions may determine eligibility. Apply one inclusion rule to both arms. See the [context protocol](trusted_context_protocol.md) and [reference review procedure](reference_review_protocol.md).

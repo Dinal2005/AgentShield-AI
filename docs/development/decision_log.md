@@ -45,3 +45,7 @@
 ## 26 November 2026 — Phase 7 release review
 
 Recommend checkpoint 006 as the local software demonstrator freeze baseline. Hold any research configuration freeze until ethics, historical linkage, independent review, pilot feasibility and paired evaluation protocols receive separate approval. The [software evidence](../evaluation/software_verification_summary.md) records the verification basis.
+
+## 26 November 2026 — Phase 8A.1 research decisions
+
+Retain Workspace and Slack under one provisional pipeline until linkage and effect review can justify the frame. Require exact or decision-relevant invariant source evidence, preserve compound effects during compatibility review and separate context construction from independent reference review. Freeze shared permissions using development-only evidence before any held-out execution. See the [approval gates](../research/research_approval_gates.md).

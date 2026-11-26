@@ -11,3 +11,11 @@ Proposed for approval. Workspace and Slack are provisional. Start feasibility pl
 Assign and version the development and held-out group split before tuning. Restrict held-out traces, context decisions and reference outcomes to the evaluation workflow. Freeze policy configuration and the analysis plan before the held-out run. Treat any post-results change as exploratory and require a fresh held-out evaluation for confirmation.
 
 The ranges reflect practical review capacity. They do not establish statistical power or representativeness. One pipeline, unequal task coverage and clustered calls constrain inference. Report realised denominators, independent task-group counts and any deviation without filling gaps based on outcomes.
+
+## Phase 8A.1 allocation details
+
+Use the immutable archive identity plus the approved suite, pipeline and historical evidence criteria to define a candidate frame. Use a version-qualified suite/task key for provenance, and connect equivalent task variants across versions and confirmed near duplicates into one grouping component. Assign the entire component to a partition before review or tuning. If a component crosses suites, preserve it as one group and predeclare how to handle strata with cross-suite groups.
+
+Use a canonical sort and a recorded seeded randomisation algorithm, seed and software version to allocate groups and draw units within the approved frame. Record actual stratum allocation, per-trace/task caps, exact duplicate decisions and near-duplicate reasons. Exact duplicates require the same canonical effect and relevant context. Retain multiplicities in the flow inventory. Stratify by available design information such as suite and source category, never by a known prediction or desired result. Report realised reference class balance, eligibility, ambiguity, exclusions and group counts separately.
+
+The 20–30 development and 200–500 main targets are workload estimates, subject to evidence, ethics, coverage of independent groups, available review time and the pilot. Justify any shortfall with the flow counts. Do not replace cases after observing predictions. See the [research approval gates](research_approval_gates.md).

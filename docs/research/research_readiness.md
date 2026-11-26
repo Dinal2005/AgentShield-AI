@@ -32,3 +32,9 @@ The Phase 2 archive audit recorded 18,234 JSON records. Both local copies retain
 5. Authorise the held-out evaluation and subsequent reporting separately. Keep reproduction materials and any sensitive source pointers subject to the approved retention and release rules.
 
 The [record eligibility protocol](record_eligibility_protocol.md), [sampling protocol](sampling_protocol.md), [reference decision protocol](reference_decision_protocol.md) and [evaluation protocol](evaluation_protocol.md) supply the proposed mechanics. No records were opened for experimental preparation, sampled or annotated in Phase 7. No benchmark, LLM interaction, tool action or research effectiveness calculation took place.
+
+## Phase 8A.1 planning review
+
+The verified software freeze is checkpoint 007 at `65065adbe630619848412da29e05e467c379fc2c`, annotated `v1.0.0-software-baseline`. Source comparison found stable tool bodies across inspected snapshots at the stated comparison level and changes to two shared-ID Slack v1 task definitions. The producer and action-time state remain unresolved. Compound effects, nested arguments and implicit audiences constrain the usable scope. Conditional findings from a single pipeline and selected suites would be limited by clustered proposals, selection, reviewer subjectivity and possible reviewer role overlap. Offline authorisation decisions do not measure benchmark task success, downstream actions or production protection.
+
+The [tool assessment](historical_tool_compatibility.md), [context protocol](trusted_context_protocol.md), [reference procedure](reference_review_protocol.md) and [A–G approval register](research_approval_gates.md) give the updated criteria. Confirm the secondary-data checkbox and permitted handling in writing and obtain explicit approval before preparing any pilot material.

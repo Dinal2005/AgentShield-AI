@@ -95,3 +95,7 @@ Type checking, lint, build and package audit passed. Two PostgreSQL-enabled pyte
 ## 26 November 2026 — Phase 7
 
 Verified checkpoint 006, both locked dependency sets, the PostgreSQL-backed live dashboard and 305 backend and 12 Playwright cases. All 18 PostgreSQL integration cases also passed independently. Reconciled architecture and security documents with the local implementation and audited the 20 requirements. No application or test changes were needed. Reviewed the research protocols without preparing records or running an evaluation. See the [software evidence](../evaluation/software_verification_summary.md) and [research readiness assessment](../research/research_readiness.md).
+
+## 26 November 2026 — Phase 8A.1
+
+Verified the annotated baseline and both archive hashes. Inspected official Workspace and Slack historical source with syntax parsing only. Updated the compatibility, context, eligibility, reference review, sampling and evaluation plans. Recorded outstanding secondary-data ethics clarification and gates A–G. The frozen software and original research milestone table were preserved. No experimental records were opened for preparation and no research execution occurred.

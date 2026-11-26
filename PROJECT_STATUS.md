@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 7 — Local system integration, security verification and research readiness review completed on 26 November 2026. Checkpoint 006 is the recommended local software freeze baseline. Production identity and durable context lifecycle remain deferred. Experimental preparation and evaluation require separate approval. See the [software verification summary](docs/evaluation/software_verification_summary.md) and [research approval gates](docs/research/research_readiness.md).
+Phase 8A.1 — Historical AgentDojo source review and research protocol planning completed on 26 November 2026. The tagged local software baseline is checkpoint 007. Experimental preparation remains blocked pending [research and ethics approvals](docs/research/research_approval_gates.md).
 
 ## Phase 1 completed on 25 November 2026
 
