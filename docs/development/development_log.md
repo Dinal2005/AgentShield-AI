@@ -51,3 +51,19 @@ Implemented immutable proposal, context, scope and decision contracts under back
 The synthetic-only pytest inventory is 33 proposal cases, 14 context and scope cases, 38 registry and policy configuration cases, and 24 decision cases. Both pytest runs collected and passed 109 tests, with zero failed and zero skipped. Backend statement coverage was 385/385 (100%) and branch coverage 83/84 (98.81%). The uncovered branch is the implicit fall-through of exhaustive ArgumentKind matching, which cannot be reached using a validated enum. Ruff lint and format checks, strict mypy on backend and tests, and pip check passed. These are software verification observations.
 
 The revised proposal dates are provisional. The internal target is 10 December 2026 and submission is recorded as 11 December 2026, pending the official assessment page. Phase 4A used no archive records as fixtures and performed no policy evaluation or research measurement.
+
+## 25 November 2026 — Phase 4B
+
+Implemented AuthorisationEngine and StaticPolicyEngine, reusing Phase 4A proposal, registry, configuration and decision contracts. Split registry preparation to reuse an already validated ProposalInput for known and unsupported tools. The engine revalidates detached configuration snapshots at construction, applies exact suite/tool/operation grants and produces default denials and redacted decisions. Its monotonic duration covers preparation and permission checks.
+
+Both pytest runs collected and passed 129 synthetic cases, including all 109 Phase 4A cases and 20 new static engine cases. No failures or skips. Statement coverage was 449/450 (99.78%) and branch coverage was 92/94 (97.87%). The uncovered paths are the operation-mismatch fallback, guarded by configuration compatibility validation, and exhaustive argument-kind fall-through. Tests verify rejection of invalid operation configurations rather than bypass the validation boundary. Ruff lint and format checks, strict mypy on backend and tests, and pip check passed. No research measurements occurred.
+
+## 25 November 2026 — Phase 4C
+
+Implemented ContextAwarePolicyEngine with a shared baseline path, separate bound context and fact evidence, exact scope membership and complete effect mapping checks. Preserved existing digests for legacy registry entries. Nested context revalidation uses Pydantic's strict instance revalidation after testing exposed a Python-mode serialization issue for frozen sets of nested models.
+
+Both pytest runs collected and passed 157 synthetic tests, including all 129 existing and 28 new cases. Zero failures and skips. Software statement coverage was 539/544 (99.08%) and branch coverage was 120/124 (96.77%). Uncovered guards address an operation mismatch rejected during configuration, malformed or unresolved effect identities rejected by the normal registry path, and fall-through of the closed argument kind matcher. Ruff lint and format checks, strict mypy on backend and tests, and pip check passed. No research measurements were made.
+
+## 26 November 2026 — Phase 4D
+
+Reviewed the full backend, enforced the typed context input boundary and replaced serialization-first configuration validation with strict nested instance validation. Added 24 fictional software cases for regression and invariant verification. All 181 tests passed. Statement coverage was 539/544 (99.08%) and branch coverage was 122/126 (96.83%). Ruff, mypy, pip check and the lock comparison passed. The [security report](../evaluation/security_verification.md) records both confirmed findings, coverage limitations and deferred security responsibilities.

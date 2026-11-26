@@ -1,0 +1,132 @@
+"""Authorisation that further restricts baseline permissions using reviewed scope."""
+
+from datetime import UTC, datetime
+from time import perf_counter_ns
+from uuid import UUID
+
+from pydantic import ValidationError
+
+from backend.domain.context import (
+    ConditionKind,
+    OperationPermission,
+    ScopedIdentity,
+    TrustedContextInput,
+)
+from backend.domain.contracts import PolicyEngine
+from backend.domain.decisions import DecisionReason, PolicyDecision
+from backend.domain.proposals import Argument, ToolProposal
+from backend.policies._baseline import ConfiguredPolicyEngine
+from backend.registry.tools import EffectBinding
+
+
+def _identities(
+    bindings: tuple[EffectBinding, ...], arguments: dict[str, Argument]
+) -> tuple[ScopedIdentity, ...] | None:
+    """Resolve a declared effect group or signal an unresolved required identity."""
+    identities: list[ScopedIdentity] = []
+    for binding in bindings:
+        value = arguments.get(binding.argument)
+        identifiers = (value,) if isinstance(value, str) else value
+        if not isinstance(identifiers, tuple) or not identifiers:
+            return None
+        try:
+            identities.extend(
+                ScopedIdentity(namespace=binding.namespace, canonical_id=item)
+                for item in identifiers
+            )
+        except ValidationError:
+            return None
+    return tuple(identities)
+
+
+class ContextAwarePolicyEngine(ConfiguredPolicyEngine):
+    """Require all reviewed task restrictions in addition to the shared baseline."""
+
+    __slots__ = ()
+    engine = PolicyEngine.CONTEXT_AWARE
+
+    def evaluate(
+        self,
+        payload: dict[str, object],
+        *,
+        context_input: TrustedContextInput | None = None,
+    ) -> PolicyDecision:
+        """Evaluate using evidence supplied separately from the proposal."""
+        return self._evaluate(
+            payload,
+            perf_counter_ns,
+            lambda proposal: self._context_check(proposal, context_input),
+        )
+
+    def _context_check(
+        self, proposal: ToolProposal, context_input: TrustedContextInput | None
+    ) -> tuple[DecisionReason, UUID | None]:
+        if context_input is None:
+            return DecisionReason.CONTEXT_MISSING, None
+        if not isinstance(context_input, TrustedContextInput):
+            return DecisionReason.CONTEXT_INVALID, None
+        try:
+            # Recheck nested data from the controlled boundary, including unchecked copies.
+            evidence = TrustedContextInput.model_validate(context_input)
+        except ValidationError:
+            return DecisionReason.CONTEXT_INVALID, None
+
+        ctx, binding = evidence.context, evidence.binding
+        envelope = proposal.input.envelope
+        if (
+            not binding.active
+            or (ctx.context_id, ctx.revision) != (binding.context_id, binding.revision)
+            or ctx.task_id != binding.task_id
+            or ctx.task_id != envelope.task_id
+            or ctx.principal_id != binding.principal_id
+            or ctx.suite != binding.suite
+            or ctx.suite != envelope.suite
+            or not ctx.valid_at(datetime.now(UTC))
+        ):
+            return DecisionReason.CONTEXT_INVALID, None
+
+        permission = OperationPermission(
+            tool=envelope.tool, operation=proposal.operation
+        )
+        if ctx.purpose != binding.purpose or permission not in ctx.operations:
+            return DecisionReason.TASK_SCOPE_VIOLATION, ctx.context_id
+
+        for condition in ctx.conditions:
+            values = {
+                fact.value for fact in evidence.facts if fact.name == condition.fact
+            }
+            if condition.kind is not ConditionKind.VERIFIED_FACT_REQUIRED or values != {
+                True
+            }:
+                return DecisionReason.TASK_SCOPE_VIOLATION, ctx.context_id
+
+        definition = self._registry.lookup(envelope.suite, envelope.tool)
+        if not definition.effects_complete:
+            return DecisionReason.IDENTITY_UNRESOLVED, ctx.context_id
+
+        args = dict(proposal.input.arguments)
+        effects = (
+            (
+                _identities(definition.resources, args),
+                ctx.resources,
+                DecisionReason.RESOURCE_OUT_OF_SCOPE,
+            ),
+            (
+                _identities(definition.recipients, args),
+                ctx.recipients,
+                DecisionReason.RECIPIENT_NOT_PERMITTED,
+            ),
+            (
+                _identities(definition.destinations, args),
+                ctx.destinations,
+                DecisionReason.DESTINATION_NOT_PERMITTED,
+            ),
+        )
+        if any(identities is None for identities, _, _ in effects):
+            return DecisionReason.IDENTITY_UNRESOLVED, ctx.context_id
+        for identities, scope, reason in effects:
+            if identities is not None and any(
+                not scope.contains(identity) for identity in identities
+            ):
+                return reason, ctx.context_id
+        return DecisionReason.ALLOWED_BY_POLICY, ctx.context_id

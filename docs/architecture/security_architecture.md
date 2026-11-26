@@ -12,3 +12,11 @@ Proposed controls implement least privilege, complete mediation, fail-safe defau
 | Offline research to runtime | Keep archive, labels and outcomes out of runtime storage, API and engine input. Publish approved aggregates only. Poor operator separation can still leak held-out information. |
 
 A future enforcement integration must mediate every action and bind any approval to its exact proposal and current verified scope. The proposed gateway issues decisions only. It cannot guarantee upstream or end-to-end attack prevention.
+
+## Phase 4C domain guarantees and service boundary
+
+The domain keeps context evidence separate from proposal input, verifies its declared binding and current validity, and narrows a successful baseline grant. It checks every mapped identity without interpreting body text or accepting arbitrary expressions. Completeness is a reviewed registry assertion. Accurate effects, verified facts and identity namespaces remain dependent on provisioning and historical evidence. Production integration must authenticate callers, resolve current context and facts through controlled channels, enforce revocation and address changes between the decision and any downstream use.
+
+## Phase 4D boundary hardening
+
+Context evaluation requires a typed TrustedContextInput from the separate evidence channel before recursively revalidating it. Policy and registry instances are strictly revalidated at engine construction, including nested configuration fields. See the [security verification report](../evaluation/security_verification.md) for findings, evidence and service responsibilities.

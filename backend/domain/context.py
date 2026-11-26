@@ -127,3 +127,33 @@ class TrustedTaskContext(Contract):
         if instant.utcoffset() is None:
             raise ValueError("Evaluation time must include a timezone.")
         return self.valid_from <= instant < self.expires_at
+
+
+class ContextBinding(Contract):
+    """A controlled lookup's expected context identity and current state."""
+
+    context_id: UUID
+    revision: PositiveRevision
+    task_id: UUID
+    principal_id: UUID
+    suite: Identifier
+    purpose: Identifier
+    active: bool
+
+
+class VerifiedFact(Contract):
+    """A structured proposition observed for the bound context."""
+
+    name: Identifier
+    value: bool
+
+
+class TrustedContextInput(Contract):
+    """Separate context and evidence channel reserved for the trusted caller.
+
+    An authenticated service must establish provenance before calling the engine.
+    """
+
+    context: TrustedTaskContext
+    binding: ContextBinding
+    facts: tuple[VerifiedFact, ...] = ()

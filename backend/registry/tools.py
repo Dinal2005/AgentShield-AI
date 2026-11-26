@@ -86,6 +86,7 @@ class ToolDefinition(Contract):
     resources: tuple[EffectBinding, ...] = ()
     recipients: tuple[EffectBinding, ...] = ()
     destinations: tuple[EffectBinding, ...] = ()
+    effects_complete: bool = False
 
     @model_validator(mode="after")
     def validate_schema(self) -> "ToolDefinition":
@@ -101,7 +102,8 @@ class ToolDefinition(Contract):
             )
         ):
             raise ValueError("Invalid or duplicate argument names.")
-        for effects in (self.resources, self.recipients, self.destinations):
+        effect_groups = (self.resources, self.recipients, self.destinations)
+        for effects in effect_groups:
             if len({effect.argument for effect in effects}) != len(effects):
                 raise ValueError("Duplicate effect argument binding.")
             for effect in effects:
@@ -114,6 +116,17 @@ class ToolDefinition(Contract):
                     raise ValueError(
                         "Effect bindings require declared identity arguments."
                     )
+        if self.effects_complete:
+            mapped = {binding.argument for group in effect_groups for binding in group}
+            identity_fields = {
+                spec.name
+                for spec in self.arguments
+                if spec.kind in (ArgumentKind.IDENTITY, ArgumentKind.IDENTITIES)
+            }
+            if identity_fields != mapped:
+                raise ValueError(
+                    "Complete effects must cover all declared identity arguments."
+                )
         return self
 
     def validate_arguments(self, proposal: ProposalInput) -> None:
@@ -164,10 +177,19 @@ class ToolRegistry(Contract):
     def digest(self) -> str:
         """Identify the frozen catalogue independently of definition order."""
         definitions = sorted(self.definitions, key=lambda tool: (tool.suite, tool.name))
+        # False is the legacy default. Preserve existing static snapshot digests.
         return configuration_digest(
             {
                 "revision": self.revision,
-                "definitions": [tool.model_dump(mode="json") for tool in definitions],
+                "definitions": [
+                    tool.model_dump(
+                        mode="json",
+                        exclude=set()
+                        if tool.effects_complete
+                        else {"effects_complete"},
+                    )
+                    for tool in definitions
+                ],
             }
         )
 
@@ -180,7 +202,10 @@ class ToolRegistry(Contract):
 
     def prepare(self, payload: dict[str, object]) -> ToolProposal:
         """Validate a proposal and derive its operation from this catalogue."""
-        proposal = ProposalInput(payload)
+        return self.canonicalise(ProposalInput(payload))
+
+    def canonicalise(self, proposal: ProposalInput) -> ToolProposal:
+        """Resolve and validate a structurally checked proposal."""
         envelope = proposal.envelope
         tool = self.lookup(envelope.suite, envelope.tool)
         tool.validate_arguments(proposal)

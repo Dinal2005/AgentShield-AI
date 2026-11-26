@@ -23,3 +23,8 @@
 | D-019 | 25 November 2026 | Journal runtime decisions and audit events atomically, and keep research references offline. | Prevent unaudited approvals and label leakage. |
 | D-020 | 25 November 2026 | Separate decoded proposal input from registry-canonicalised ToolProposal. | Only the registry derives an operation and binds it to a frozen schema revision. |
 | D-021 | 25 November 2026 | Use bounded flat arguments, exact namespaced scopes and strict checked JSON publishing. | Limit input ambiguity and establish deterministic snapshots without implementing policy rules. |
+| D-022 | 25 November 2026 | Bind and revalidate static configuration at engine construction. | Prevent unchecked model copies and mismatched registry snapshots from being used in decisions. |
+| D-023 | 25 November 2026 | Record preparation-plus-evaluation duration in the static decision. | Keep current decision timing distinct from later policy-only and API measurements. |
+| D-024 | 25 November 2026 | Share permission and decision construction across both engines. | Context checks can only narrow a baseline grant and both engines share preparation and timing boundaries. |
+| D-025 | 25 November 2026 | Require separate bound context evidence and an explicit reviewed effect map. | Fail closed on missing facts and effects while retaining legacy static behaviour. |
+| D-026 | 26 November 2026 | Enforce the typed context boundary and directly revalidate configuration instances. | Prevent implicit mapping acceptance and reject undeclared unchecked configuration fields before decisions. |

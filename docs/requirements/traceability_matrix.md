@@ -42,3 +42,39 @@ All rows below are partial against the release acceptance criteria. The remainin
 | NFR-004 | backend/domain/configuration.py, backend/policies/configuration.py | Invalid config cases passed in test_registry_and_policy_configuration.py | Validate release settings at adapter startup and configure secrets |
 
 FR-012's scope boundary was verified by inspection for Phase 4A. Recheck runtime routes and dependencies during API integration. Unit fixtures are excluded from research use.
+
+## Phase 4B verification
+
+| Requirement | Implementation | Verified synthetic evidence | Remaining work |
+| --- | --- | --- | --- |
+| FR-001 | backend/registry/tools.py, backend/policies/static.py | Static tests verify typed envelope/argument errors and unsupported-tool DENY | Map failures and outcomes through the eventual API |
+| FR-003 | backend/policies/static.py | Exact grants, empty or missing permissions, suite separation and invalid operation configuration verified | Freeze the approved research snapshot before held-out evaluation |
+| FR-007, NFR-002 | backend/policies/static.py, backend/domain/decisions.py | Rule references, stable reasons, redaction and UTC decision metadata verified | Redacted API and journal adapters |
+| NFR-003 | backend/policies/engine.py, backend/policies/static.py | Static outcomes and reasons repeat at identical inputs with no adapter dependencies | Context-aware and paired reproducibility verification |
+| NFR-004 | backend/policies/static.py | Invalid snapshots and registry mismatches fail construction | Application configuration and readiness |
+| NFR-006 | backend/policies/static.py | Monotonic microsecond conversion verified with a controlled clock | Independent policy-only and API timing harness |
+
+Evidence comes from test_static_policy_engine.py and the existing Phase 4A suite. Scope-aware decisions, trusted caller binding, persistence and research effectiveness remain outside this verification.
+
+## Phase 4C verification
+
+| Requirement | Implementation | Verified synthetic evidence | Remaining work |
+| --- | --- | --- | --- |
+| FR-001, FR-003 | backend/policies/_baseline.py, backend/registry/tools.py | Paired allow and deny, shared typed errors and exact gate precedence | Verify deployment and paired manifest configuration |
+| FR-002, NFR-001 | backend/domain/context.py, backend/policies/context_aware.py | Separate evidence, binding mismatch, inactive state, exact UTC validity and invalid provenance | Authenticated provisioning and revocation |
+| FR-004 | backend/policies/context_aware.py | Purpose, exact operation, and absent, false, conflicting and unsupported conditions | Approve evidence sources and any additional condition vocabulary |
+| FR-005, FR-006 | backend/policies/context_aware.py, backend/registry/tools.py | Every mapped resource and endpoint, namespace confinement and incomplete mapping denial | Verify historical tool effects and canonical identity evidence |
+| FR-007, NFR-002, NFR-003 | backend/policies/_baseline.py, backend/policies/context_aware.py | Stable redacted reasons, context metadata and repeated decision agreement at fixed time | Service, audit and research reproducibility verification |
+| NFR-006 | backend/policies/_baseline.py | Same engine timing boundary and monotonic microsecond conversion | Approved policy-only and API measurements |
+
+Evidence is in test_context_aware_policy_engine.py alongside the unchanged Phase 4A and 4B tests. These are software checks.
+
+## Phase 4D verification
+
+| Requirements | Implementation and evidence | Remaining work |
+| --- | --- | --- |
+| FR-001, FR-003, NFR-003, NFR-004 | backend/domain/contracts.py and backend/policies/_baseline.py. Configured snapshots, disallowed identifiers, default denial and paired consistency verified in test_context_aware_policy_engine.py and the earlier suites. | Controlled configuration publication, wire parsing and readiness checks. |
+| FR-002, FR-004, FR-005, FR-006, NFR-001 | backend/policies/context_aware.py. Rejected plain mappings, absent bindings and non-boolean facts. Verified grant removal and all-target scope checks. | Authenticated lookup, trusted fact provenance and revocation. |
+| FR-007, FR-012, NFR-002 | Existing decision and shared baseline code. Verified redaction, typed failure behaviour and absence of network activity in the synthetic pair. | API error redaction, audit controls and final route inventory. |
+
+See the [security verification report](../evaluation/security_verification.md) for SEC-001 through SEC-007 and exact coverage.

@@ -68,7 +68,19 @@ The Python core uses strict Pydantic contracts and immutable proposal data. `Too
 
 The initial registry supports bounded scalar arguments and arrays of strings. Scope membership is case-sensitive and namespaced, with no wildcard expansion. `PolicyVersion.from_json` validates snapshots against a specific registry revision and digest. `PolicyDecision` supplies fixed explanations without reading argument values. See the [domain contract clarifications](docs/architecture/domain_model.md#phase-4a-contract-clarifications).
 
-The checked-in unit fixtures are fictional software inputs. They are separate from the research evidence and final evaluation. Policy evaluation, identity binding, API, database and frontend integration remain planned.
+The checked-in unit fixtures are fictional software inputs. They are separate from the research evidence and final evaluation. Authenticated identity binding, API, database and frontend integration remain planned.
+
+## Phase 4B static authorisation
+
+`StaticPolicyEngine` binds a validated policy snapshot to its registry and evaluates decoded proposals through the shared validation path. A proposal must match the configured suite, tool and operation. Missing grants deny by default. Task IDs and valid resource, recipient and destination values do not change static permissions. See the [static policy design](docs/architecture/policy_engine_design.md#phase-4b-static-implementation).
+
+## Phase 4C context-aware authorisation
+
+`ContextAwarePolicyEngine` uses the same proposal validation and exact baseline permission checks as the static engine. It then requires separately supplied reviewed context and binding evidence, matching purpose and operation, required facts and exact grants for every declared resource and endpoint. The future authenticated service must establish the authority of that evidence. See the [context-aware policy design](docs/architecture/policy_engine_design.md#phase-4c-context-aware-implementation).
+
+## Phase 4D security verification
+
+The engines were reviewed and hardened at the controlled context and configuration boundaries. The synthetic suite covers exact identity matching, grant removal, scope confinement and failure behaviour. Authenticated provisioning and research verification remain separate work. See the [security verification report](docs/evaluation/security_verification.md).
 
 ## Local development environment
 
@@ -84,7 +96,7 @@ python3.11 -m venv .venv
 
 The VS Code workspace settings use `.venv` with the Python and Ruff extensions. If VS Code already has an interpreter selected for this workspace, use **Python: Select Interpreter** to choose the one in `.venv`.
 
-Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. Phase 4A verified 109 synthetic unit cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
+Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 4D suite passed 181 synthetic software tests, including the 157 existing cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
 
 Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. PostgreSQL 16 configuration is planned for the database architecture phase.
 

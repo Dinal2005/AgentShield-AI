@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 4A — core domain, strict validation, registry and policy configuration. Completed on 25 November 2026. Static engine implementation awaits user approval. Sampling, annotation and evaluation require separate research approval.
+Phase 4D — security hardening and policy verification. Completed on 26 November 2026. Service integration awaits user approval. Sampling, annotation and evaluation require separate research approval.
 
 ## Phase 1 completed on 25 November 2026
 
@@ -39,12 +39,27 @@ Phase 4A — core domain, strict validation, registry and policy configuration. 
 - Recorded Phase 4A verification and partial requirement status. No research measurements were taken.
 - Recorded the provisional 11 December 2026 submission deadline and 10 December 2026 internal target from the revised proposal. Confirm both against the official assessment submission page.
 
+## Phase 4B completed on 25 November 2026
+
+- Implemented exact suite/tool/operation evaluation against a validated static snapshot with default denial and redacted decisions.
+- Passed 129 synthetic software tests, including 20 new static engine cases. No research measurements were taken.
+
+## Phase 4C completed on 25 November 2026
+
+- Implemented context-aware gates on the same baseline path as the static engine. Scope checks cover all declared affected resources, recipients and destinations.
+- Passed 157 synthetic unit cases, including 28 new context and paired-engine cases. No research measurements were taken.
+
+## Phase 4D completed on 26 November 2026
+
+- Hardened the typed context boundary and direct validation of nested configuration snapshots.
+- Verified 181 synthetic software cases and documented findings, coverage limits and remaining integration risks in the [security report](docs/evaluation/security_verification.md).
+
 ## Pending tasks
 
 - Review the research question, draft requirements and threat model.
 - Confirm record eligibility and applicable terms, and clarify the ethics methodology before secondary-data processing, derived annotation or evaluation.
 - Finalise the decision protocol, reference labelling, metrics and analysis plan before evaluation.
-- Implement the static engine after the next phase is approved.
+- Design and implement authenticated context provisioning and caller binding after the next phase is approved.
 
 ## Known risks and blockers
 

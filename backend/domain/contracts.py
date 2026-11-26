@@ -21,7 +21,11 @@ class Contract(BaseModel):
     """Use strict validation and immutable fields for runtime contracts."""
 
     model_config = ConfigDict(
-        strict=True, extra="forbid", frozen=True, hide_input_in_errors=True
+        strict=True,
+        extra="forbid",
+        frozen=True,
+        hide_input_in_errors=True,
+        revalidate_instances="always",
     )
 
 

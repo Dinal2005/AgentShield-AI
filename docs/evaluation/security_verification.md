@@ -1,0 +1,50 @@
+# Phase 4D security verification
+
+Review and verification date 26 November 2026. Scope covers the complete Python backend, including domain contracts, JSON configuration, proposal canonicalisation, registry and effect mapping, shared baseline, both engines, decision construction, exception handling and timing. Verification uses fictional software inputs. No service, persistence or research evaluation was performed.
+
+## Findings and remediation
+
+| ID | Status and severity | Component, original behaviour and evidence | Impact and prerequisites | Remediation and verification |
+| --- | --- | --- | --- | --- |
+| SEC-001 | Confirmed, fixed. Medium defence-in-depth concern. | The context entry point passed its argument directly to Pydantic, whose model validator accepts mappings as well as typed instances. The annotation alone did not enforce the separate input contract. | An in-process integration would have to pass a mapping into the controlled context parameter. Structural acceptance could obscure the distinction between decoded input and provisioned evidence. No public connector exists at this phase. | Require a TrustedContextInput instance before nested validation. The regression checks that plain input is rejected before reaching the validator. |
+| SEC-002 | Confirmed, fixed. Low configuration-integrity concern. | Engine construction validated serialized snapshots. Pydantic serialization omitted undeclared attributes on unchecked copies before extra-field validation could inspect them. | An internal caller has to use an unchecked helper. Malformed configuration could be accepted by omission. The review did not establish an expansion of a permission. | Strict instance revalidation checks nested fields directly and produces detached validated configuration. Regressions cover unknown fields and independently bound immutable snapshots. |
+
+## Trust boundaries and defensive behaviour
+
+The proposal supplies opaque task and suite identifiers and bounded decoded arguments. Registry lookup derives canonical tool and operation semantics. Only controlled configuration determines baseline grants and reviewed effect completeness. Context, expected binding and facts arrive separately. Matching context ID, revision, task, principal, suite and purpose establishes consistency. It cannot authenticate a principal or verify the evidence publisher. Benchmark results, annotations and research labels do not enter either policy interface.
+
+Exact ASCII identifiers are case-sensitive and namespaced. Invalid values including whitespace, Unicode variants, control characters and excess length fail proposal or argument validation. Valid but out-of-scope identities yield a scope denial. The tests cover copied proposal arrays, immutable scopes, detached configuration snapshots and stable digests. Registry revision, digest and rule mismatches fail construction. Hashes bind canonical representations to expected values. They supply no signature or authenticity guarantee.
+
+A complete effect declaration must cover each identity argument. Missing completeness denies, while a reviewed empty group represents no effect in that category. Every affected resource, recipient and destination must match an exact grant. Repeated arguments within one effect group are rejected at configuration, and effect groups remain independently checked. Mapping accuracy and effects outside the declared schema require independent review. Condition facts must be strict booleans and a required fact must have only true observations. Missing, false, conflicting or unsupported evidence denies. Body text confers no authority.
+
+Bound context must pass active-state, identity, provenance and validity checks. The UTC interval includes valid_from and excludes expires_at. The result is time-specific and does not establish revocation or state at downstream use. Fixed explanation templates omit raw input. Malformed proposals raise typed errors, well-formed unsupported tools receive a denial, invalid configuration fails construction and unexpected failures propagate without a decision. Future API handlers must avoid emitting input values, raw validation details, stack traces and internal digests. Future audit persistence must enforce redaction and access control.
+
+## Invariant verification
+
+| Invariant | Observed synthetic evidence |
+| --- | --- |
+| Baseline preservation and fairness | Paired checks share validation, lookup, operation derivation and baseline grants. Context cannot override baseline denial. Static evaluation receives no task scope. |
+| Permission monotonicity | Removing operation, resource, recipient or destination grants from the fixture changes ALLOW to DENY. |
+| Scope confinement | One unapproved identity denies a proposal with multiple affected resources, recipients or destinations. |
+| Task and temporal confinement | Mismatched task/binding, absent binding, inactive binding, future context and exact expiry deny. Fixed UTC time keeps boundary assertions deterministic. |
+| Determinism | Identical fixed inputs yielded the same outcomes, reasons and proposal digests. Metadata such as decision IDs can vary. |
+| Failure safety | Malformed inputs, malformed snapshots and injected internal failures produced typed errors or safe denials. |
+| No tool execution | Import and call-path review found no execution adapter. Network connection sentinels remained untouched during paired evaluation. |
+
+These observations are finite software verification evidence. They do not establish formal proof or AgentDojo effectiveness.
+
+## Open integration and residual risks
+
+| ID | Risk and owner |
+| --- | --- |
+| SEC-003 | Open integration risk. The future API must reject duplicate JSON object members before conversion to dictionaries. The configuration loader already rejects duplicates in its raw input. The decoded proposal validator cannot recover members lost earlier. |
+| SEC-004 | Open service responsibility. Authenticate callers, enforce lookup authority, verify current context revision and provenance, and establish fact authority, freshness and revocation. Phase 4E must keep untrusted input out of the separately supplied evidence channel. |
+| SEC-005 | Open configuration and semantics risk. Restrict registry and policy publishers and use a trusted digest reference. Independently verify effect completeness and canonical namespaces before historical use. |
+| SEC-006 | Residual risk. Context or environment state may change between decision and use. A future enforcement integration needs to bind the exact decision to its action and recheck freshness where required. |
+| SEC-007 | Open adapter responsibility. Map typed failures to redacted API responses, keep research evidence and internal digests out of response payloads, and verify audit retention and confidentiality separately. |
+
+## Verification and coverage
+
+Both pytest runs collected **181** cases, including **157 existing** and **24 new** checks. All passed, with **zero failures and zero skips**. Statement coverage was **539/544 (99.08%)**, and branch coverage was **122/126 (96.83%)**. Ruff lint and formatting, strict mypy on backend and tests, pip check and the dependency-lock comparison passed.
+
+The defensive operation-mismatch fallback cannot be reached through the validated single-operation registry. Configuration rejects incompatible rule pairs. Missing or malformed mapped identities are rejected by the normal schema and registry path. The resolver's defensive failure and resulting denial remain in place for inconsistent internal state. The closed argument-kind enum has an unreachable fall-through. Tests exercise supported inputs without bypassing production validation or changing coverage exclusions.

@@ -1,4 +1,4 @@
-"""Validated frozen policy definitions. Policy evaluation belongs to a later phase."""
+"""Validated frozen policy definitions and registry binding."""
 
 from typing import Self
 from uuid import UUID
