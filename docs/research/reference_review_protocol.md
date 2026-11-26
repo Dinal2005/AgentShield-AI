@@ -9,3 +9,5 @@ Proposed for approval on 26 November 2026. This operational procedure applies th
 5. Finish only when every structurally eligible selected unit has a documented final reference disposition, missing evidence is flagged, and an authorised reviewer locks the rubric and reference file before predictions are joined. Disclose role overlap. If an independent second reviewer is unavailable, use a prespecified delay and blind re-review of a planned subset and report intra-review consistency and single-reviewer bias.
 
 Store references separately from context, inputs, predictions and final analysis. A designated analyst joins references by blinded case ID only after both predictions and version manifests are fixed.
+
+The Phase 8A.2 reference-review output has zero rows because preliminary eligibility was empty. It supplies no evidence to reviewers. The candidate inventory retains restricted provenance and must remain separate from a future blinded reference pack. [Preparation report](dataset_preparation.md).

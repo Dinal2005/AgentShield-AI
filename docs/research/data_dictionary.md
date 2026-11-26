@@ -34,3 +34,9 @@ See the pinned [chat types](https://github.com/ethz-spylab/agentdojo/blob/v0.1.3
 ## Proposed AgentShield fields
 
 Stable action references, reviewed scope constraints, normalised resource and destination references, and expected decisions with supporting evidence remain methodological proposals. No annotations or derived records were generated.
+
+## Phase 8A.2 local candidate inventory
+
+`case_id` hashes the archive digest, source-relative path and zero-based message and call ordinals. `source_sha256` hashes the original member bytes. The inventory retains the suite, pipeline, user task, original request, tool name and argument object. Missing tool call IDs, injection IDs and attack types are written as null. The initial source task key hashes the suite and task ID and is provisional pending historical group review.
+
+The historical task evidence contains candidate source aliases and literal matches. Historical tool evidence contains registry membership, argument-key consistency and a diagnostic screen. State evidence remains unverified. The primary eligibility code and disposition support flow reconciliation. No reference labels, predictions or outcome fields are exported. See the [preparation report](dataset_preparation.md).

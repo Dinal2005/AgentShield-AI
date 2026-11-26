@@ -49,3 +49,7 @@ Recommend checkpoint 006 as the local software demonstrator freeze baseline. Hol
 ## 26 November 2026 — Phase 8A.1 research decisions
 
 Retain Workspace and Slack under one provisional pipeline until linkage and effect review can justify the frame. Require exact or decision-relevant invariant source evidence, preserve compound effects during compatibility review and separate context construction from independent reference review. Freeze shared permissions using development-only evidence before any held-out execution. See the [approval gates](../research/research_approval_gates.md).
+
+## 26 November 2026 — Phase 8A.2 screening decision
+
+Preserve every scoped proposal in a restricted comparison inventory. Treat source ID and request matches as partial evidence until the historical effects, task scope and action-time state are supported. Keep research partitions and reviewer materials empty while preliminary eligibility is empty. See the [preparation report](../research/dataset_preparation.md).

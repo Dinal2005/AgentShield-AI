@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 8A.1 — Historical AgentDojo source review and research protocol planning completed on 26 November 2026. The tagged local software baseline is checkpoint 007. Experimental preparation remains blocked pending [research and ethics approvals](docs/research/research_approval_gates.md).
+Phase 8A.2 — Restricted offline preparation completed on 26 November 2026 after student-reported supervisor clearance. The run reconciled 14,079 scoped proposals, with zero preliminarily eligible for allocation. Checkpoint 008 and the frozen software baseline remain intact. Review Gates B–G before further research. See the [preparation report](docs/research/dataset_preparation.md) and [approval record](docs/research/research_approval_gates.md).
 
 ## Phase 1 completed on 25 November 2026
 

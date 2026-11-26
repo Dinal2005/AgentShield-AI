@@ -33,3 +33,7 @@ The unit is one recorded assistant tool proposal. Screen in the order below befo
 | Reference | AMBIGUOUS | After structural screening, reviewers cannot support one material interpretation. Keep in the flow inventory and exclude from paired effectiveness denominators. |
 
 A private flow log will record the first applicable stage as primary, any secondary reasons, evidence revision and pointer, disposition, rubric version and review status. Report stage counts and shortfalls by approved strata without disclosing raw content. Neither expected gateway error nor actual predictions may determine eligibility. Apply one inclusion rule to both arms. See the [context protocol](trusted_context_protocol.md) and [reference review procedure](reference_review_protocol.md).
+
+## Phase 8A.2 screening outcome
+
+The [preparation run](dataset_preparation.md) assigned an excluded or unresolved disposition to all 14,079 scoped proposals. No reviewed evidence established action-level historical compatibility and state sufficiently for preliminary eligibility. Compound or unsupported argument forms take precedence as definite exclusions for this inventory. Additional evidence would be required to clear the unresolved cases.

@@ -99,3 +99,11 @@ Verified checkpoint 006, both locked dependency sets, the PostgreSQL-backed live
 ## 26 November 2026 — Phase 8A.1
 
 Verified the annotated baseline and both archive hashes. Inspected official Workspace and Slack historical source with syntax parsing only. Updated the compatibility, context, eligibility, reference review, sampling and evaluation plans. Recorded outstanding secondary-data ethics clarification and gates A–G. The frozen software and original research milestone table were preserved. No experimental records were opened for preparation and no research execution occurred.
+
+## 26 November 2026 — Phase 8A.2 approval review
+
+Recorded student-reported lecturer satisfaction with the proposed secondary-data methodology. The confirmation date and formal clearance were unavailable for verification. Checked the CU London research ethics requirement, checkpoint 008, the annotated software tag and both archive checksums. Preparation paused at Gate A before opening archive members or reading extracted records. No pipeline, experimental outputs or new tests were created. See the [approval record](../research/research_approval_gates.md#phase-8a2-approval-review--26-november-2026).
+
+### Phase 8A.2 resumption and preparation
+
+Recorded the student's expanded statement of supervisor approval on 26 November 2026 and resumed within the reported scope. Implemented a separate offline preparation and validation pipeline. Two runs produced identical outputs and reconciled 14,079 scoped proposals. No case qualified for the pilot or a reference pack. Eleven preparation checks and all 305 existing backend tests passed. See the [preparation evidence](../research/dataset_preparation.md).
