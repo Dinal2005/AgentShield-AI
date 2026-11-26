@@ -78,3 +78,25 @@ Evidence is in test_context_aware_policy_engine.py alongside the unchanged Phase
 | FR-007, FR-012, NFR-002 | Existing decision and shared baseline code. Verified redaction, typed failure behaviour and absence of network activity in the synthetic pair. | API error redaction, audit controls and final route inventory. |
 
 See the [security verification report](../evaluation/security_verification.md) for SEC-001 through SEC-007 and exact coverage.
+
+## Phase 4E verification
+
+| Requirements | Implemented and verified in test_authorisation_service.py | Remaining acceptance criteria |
+| --- | --- | --- |
+| FR-001, FR-002, NFR-001 | AuthorisationService, IdentityProvider and ContextProvider reject override fields, check controlled identities and bind current context to caller, task and suite. | Production authentication, controlled administration and raw JSON parsing. |
+| FR-004, FR-005, FR-006 | In-memory context revision and observation rules preserve scope and enforce freshness before existing engine checks. | Production provenance, historical schema review and distributed freshness. |
+| FR-007, FR-008, NFR-002, NFR-005 | Redacted outcomes and append-before-return verified, including injected audit failure and local revocation ordering. | PostgreSQL durability, role enforcement and retention. |
+| FR-003, FR-012, NFR-004 | PolicyProvider resolves one compatible contextual snapshot per suite. Tests reject static configuration, request selection and registry mismatch. No action or research interface was added. | Configuration publication and HTTP readiness checks. |
+
+Software verification comprises 47 new service and adapter cases. FR-009 and the research evaluation pipeline remain pending.
+
+## Phase 5A verification
+
+| Requirements | Implemented evidence in tests/integration/test_local_api.py | Remaining work |
+| --- | --- | --- |
+| FR-001, FR-009, NFR-001 | backend/api/routes.py and schemas.py enforce the single bounded validation path and reject undeclared authority fields. | Production ingress and deployment limits. |
+| FR-002, FR-003, FR-004, FR-005, FR-006 | backend/api/security.py and routes.py verify controlled local identity and preserve the same baseline, task binding, revocation and scoped engine checks through HTTP. | External identity and historical semantics verification. |
+| FR-007, FR-008, NFR-002, NFR-005 | Redacted decision projections and errors, owner and auditor checks, bounded in-memory history and failure on journal capacity or unavailability. | Durable PostgreSQL journalling, access controls and retention. |
+| FR-009, FR-012, NFR-004, NFR-008 | backend/api/app.py, settings.py and routes.py provide six documented local routes with loopback startup, controlled configuration and no execution routes. | Production security and adapter deployment. |
+
+SEC-001 and SEC-002 remain passing. FR-010 and optional frontend work remain pending.

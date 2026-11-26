@@ -14,7 +14,7 @@ from backend.domain.context import (
 )
 from backend.domain.contracts import PolicyEngine
 from backend.domain.decisions import DecisionReason, PolicyDecision
-from backend.domain.proposals import Argument, ToolProposal
+from backend.domain.proposals import Argument, ProposalInput, ToolProposal
 from backend.policies._baseline import ConfiguredPolicyEngine
 from backend.registry.tools import EffectBinding
 
@@ -58,8 +58,25 @@ class ContextAwarePolicyEngine(ConfiguredPolicyEngine):
             lambda proposal: self._context_check(proposal, context_input),
         )
 
+    def evaluate_prepared(
+        self,
+        proposal: ProposalInput,
+        *,
+        context_input: TrustedContextInput | None,
+        instant: datetime,
+    ) -> PolicyDecision:
+        """Evaluate service-prepared input at the instant used for evidence freshness."""
+        return self._evaluate(
+            proposal,
+            perf_counter_ns,
+            lambda canonical: self._context_check(canonical, context_input, instant),
+        )
+
     def _context_check(
-        self, proposal: ToolProposal, context_input: TrustedContextInput | None
+        self,
+        proposal: ToolProposal,
+        context_input: TrustedContextInput | None,
+        instant: datetime | None = None,
     ) -> tuple[DecisionReason, UUID | None]:
         if context_input is None:
             return DecisionReason.CONTEXT_MISSING, None
@@ -81,7 +98,7 @@ class ContextAwarePolicyEngine(ConfiguredPolicyEngine):
             or ctx.principal_id != binding.principal_id
             or ctx.suite != binding.suite
             or ctx.suite != envelope.suite
-            or not ctx.valid_at(datetime.now(UTC))
+            or not ctx.valid_at(datetime.now(UTC) if instant is None else instant)
         ):
             return DecisionReason.CONTEXT_INVALID, None
 

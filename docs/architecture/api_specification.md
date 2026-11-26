@@ -1,22 +1,32 @@
 # REST API specification
 
-Proposed FastAPI contract. Authenticate against a local identity boundary, derive caller and allowed suite from authenticated claims, and enforce role and object checks. Return no raw records or scope contents.
+Implemented local FastAPI contract as of 26 November 2026. Authenticate against a local identity boundary, derive caller and allowed suite from authenticated claims, and enforce role and object checks. Return no raw records or scope contents.
 
 | Method and route | Request and validation | Response and access |
 | --- | --- | --- |
 | GET /health | No body | 200 ready or 503 unavailable, status only. Local health probe. |
 | GET /api/v1/tools | suite, optional cursor and limit | 200 list of supported names and schema revisions. Authenticated suite access. |
-| GET /api/v1/policies | suite, optional cursor and limit | 200 list of engine identifiers, version IDs and activation metadata. Authenticated suite access. |
-| POST /api/v1/authorisations | Strict object with suite, tool, arguments, engine and optional task_id UUID. Reject extra keys. | 200 DecisionResponse, including DENY. Caller must be entitled to suite. Task binding checked server-side. |
-| GET /api/v1/decisions/{decision_id} | UUID path | 200 DecisionResponse for owner or authorised auditor, otherwise 404. |
-| GET /api/v1/audit-events | Optional cursor and limit | 200 redacted event list for authorised auditors only. |
+| GET /api/v1/policies | suite, optional cursor and limit | 200 list of engine identifiers, version IDs and activation metadata. Auditor capability and authenticated suite access. |
+| POST /api/v1/authorisations | Strict object with suite, tool, arguments and optional task_id UUID. Reject extra keys. The adapter supplies the proposal ID and the service selects the operational policy. | 200 DecisionResponse, including DENY. Caller must be entitled to suite. Task binding checked server-side. |
+| GET /api/v1/decisions/{decision_id} | UUID path | 200 DecisionResponse for the owner only, otherwise 404. |
+| GET /api/v1/audit-events | Optional cursor and limit | 200 redacted event list for callers with auditor capability, scoped to their own principal. |
 
-Tool list items contain tool, suite and registry_revision. Policy list items contain suite, engine, policy_version, revision and active. Audit items contain event_id, decision_id, actor_id, event_type and occurred_at. All list responses use items and nullable next_cursor. Default limit 25, range 1–100. Cursors are opaque, integrity-protected, filter-bound and tied to stable ordering with an ID tie-break. Invalid filters and cursors produce 422. GET requests have no body. Protected endpoints return 401 for missing or invalid identity, 403 for inadequate route or suite permission and 503 for required service failures. Malformed JSON returns 400, unsupported media type 415, payload excess 413, invalid envelopes or arguments 422, and missing resource 404 where applicable.
+Tool list items contain tool, suite and registry_revision. Policy list items contain suite, engine, policy_version, revision and active. Audit items contain event_id, decision_id, actor_id, event_type and occurred_at. All list responses use items and nullable next_cursor. Default limit 25, range 1–100. Cursors are opaque, integrity-protected, filter-bound and bound to the principal and route, and scoped to the suite filter when applicable. Tool and policy items use sorted identifiers. Audit items use process-local append order. Invalid filters and cursors produce 422. GET requests have no body. Protected endpoints return 401 for missing or invalid identity, 403 for inadequate route or suite permission and 503 for required service failures. Malformed JSON returns 400, unsupported media type 415, payload excess 413, invalid envelopes or arguments 422, and missing resource 404 where applicable.
 
 DecisionResponse contains decision_id UUID, outcome ALLOW or DENY, engine enum STATIC or CONTEXT_AWARE, policy_version UUID, reason_code, explanation, nullable rule_id and context_id UUIDs, decided_at UTC timestamp and duration_us integer. A valid unknown tool is DENY UNSUPPORTED_TOOL once a valid policy snapshot is available. An invalid known-tool argument yields 422 ARGUMENT_VALIDATION_FAILED. A missing or stale context leads to policy DENY for a context-aware request that passes static checks.
 
-HTTP errors carry code, safe message and request_id, with optional field paths for validation. Exclude input values and stack traces. Configuration and journal failures use 503 with safe codes. Failed requests have no authorisation decision response.
+HTTP errors carry code, safe message and request_id, without input details. Exclude input values and stack traces. Configuration and journal failures use 503 with safe codes. Failed requests have no authorisation decision response.
 
 ## Controlled context lookup
 
-Reviewers provision immutable context through a restricted local administrative workflow with recorded provenance. Callers submit only an opaque task_id. Application resolves the current reviewed revision for the authenticated principal, task and suite. Treat absent or foreign context uniformly and verify its server-side binding, validity and provenance. The caller cannot set permissions, policy versions or context revisions. Static evaluation has no context lookup requirement. There is no runtime evaluation-run API. Approved aggregates may be loaded locally by the optional dashboard.
+Reviewers provision immutable context through a restricted local administrative workflow with recorded provenance. Callers submit only an opaque task_id. Application resolves the current reviewed revision for the authenticated principal, task and suite. Treat absent or foreign context uniformly and verify its server-side binding, validity and provenance. The local composition code provisions only fictional contexts. The caller cannot set permissions, policy versions or context revisions. Static evaluation has no context lookup requirement. There is no runtime evaluation-run API. Approved aggregates may be loaded locally by the optional dashboard.
+
+## Transport and validation
+
+The application factory builds six endpoints and optional raw OpenAPI JSON. Schema availability is opt-in and the interactive documentation UI is disabled. Health reports local provisioning readiness, with 503 when no bearer keys are provisioned. It does not probe a database or guarantee that provisioned identities remain current.
+
+Protected submission precedence is bearer and identity verification, media type and framing checks, bounded ASGI stream reading, UTF-8 decoding and nesting check, strict single JSON decode, HTTP field schema, credential recheck and suite entitlement, then application service. Requests accept uncompressed application/json with optional UTF-8 charset. The default body limit is 32,768 bytes. Depth is limited to eight structural levels. Duplicate object members at any level, invalid encoding, ambiguous framing, malformed JSON and non-finite numeric values return 400. Unsupported media returns 415, size violations return 413 and structural contract violations return 422. Body limits also apply when Content-Length is absent.
+
+Every evaluated decision is returned with 200 whether ALLOW or DENY. Caller errors map to 401 or 403, and foreign or unknown decisions to the same 404 message. Mandatory audit and controlled provider failures return 503. Unexpected errors return a redacted 500 and log only a server-generated request correlation ID. The loopback Host and CORS middleware may reject transport requests before route error mapping. Sensitive responses use no-store and nosniff. Journalling remains volatile and capacity-bounded.
+
+The verified Uvicorn command is `.venv/bin/python -m backend.api`. See the [local startup instructions](../../README.md#phase-5a-local-rest-api). Engine durations retain their existing scope. No separate HTTP, service or research measurement is reported.

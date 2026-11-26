@@ -67,3 +67,15 @@ Both pytest runs collected and passed 157 synthetic tests, including all 129 exi
 ## 26 November 2026 — Phase 4D
 
 Reviewed the full backend, enforced the typed context input boundary and replaced serialization-first configuration validation with strict nested instance validation. Added 24 fictional software cases for regression and invariant verification. All 181 tests passed. Statement coverage was 539/544 (99.08%) and branch coverage was 122/126 (96.83%). Ruff, mypy, pip check and the lock comparison passed. The [security report](../evaluation/security_verification.md) records both confirmed findings, coverage limitations and deferred security responsibilities.
+
+## 26 November 2026 — Phase 4E
+
+Verified checkpoint 003 at 2d879ad1c4206dcbf741c37da81762ab850457b4. Implemented framework-independent service and controlled in-memory identity, context, policy and journal adapters. Verified exact ownership lookup, narrowing revisions, terminal revocation, fact freshness and failure safety using fictional fixtures. The [service design](../architecture/authorisation_service.md) reconciles context lease ordering and operational policy selection with Phase 3B.
+
+Both pytest runs collected and passed 228 tests, comprising 181 existing and 47 new cases, with zero failures or skips. Statement coverage was 763/769 (99.22%) and branch coverage 150/154 (97.40%). Uncovered paths were the previously documented defensive operation and identity guards, the closed argument matcher fall-through and the production-default UTC clock wrapper. Ruff, strict mypy, pip check and lock comparison passed. No research measurements were made.
+
+## 26 November 2026 — Phase 5A
+
+Implemented the FastAPI factory, local bearer boundary, bounded JSON streaming, six routes, OpenAPI and safe redacted error mapping. Retained the service and domain contracts. Added decision lookup and a capacity limit to the in-memory journal. Verified credential revocation after streaming and owner-scoped history. Ran the Uvicorn entry point with an ephemeral fictional credential on loopback, checked health and OpenAPI 200 and a fictional ALLOW, then verified graceful shutdown.
+
+Both pytest runs collected and passed 281 software cases, comprising all 228 existing cases and 53 new HTTP and configuration cases. Zero failed and zero skipped. Backend statement coverage was 1206/1230 (98.05%) and branch coverage 253/270 (93.70%). Ruff, strict mypy, pip check and dependency-lock comparison passed. See the [security report](../evaluation/security_verification.md) for uncovered guards. No research measurement occurred.

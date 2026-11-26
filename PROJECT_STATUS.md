@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 4D — security hardening and policy verification. Completed on 26 November 2026. Service integration awaits user approval. Sampling, annotation and evaluation require separate research approval.
+Phase 5A — local FastAPI REST boundary. Completed on 26 November 2026. PostgreSQL persistence and production authentication remain pending. Sampling, annotation and evaluation require separate research approval.
 
 ## Phase 1 completed on 25 November 2026
 
@@ -54,12 +54,22 @@ Phase 4D — security hardening and policy verification. Completed on 26 Novembe
 - Hardened the typed context boundary and direct validation of nested configuration snapshots.
 - Verified 181 synthetic software cases and documented findings, coverage limits and remaining integration risks in the [security report](docs/evaluation/security_verification.md).
 
+## Phase 4E completed on 26 November 2026
+
+- Implemented controlled identity and policy lookup, revision-bound context and facts, terminal revocation and mandatory in-memory journalling. See the [authorisation service design](docs/architecture/authorisation_service.md).
+- Passed 228 synthetic software tests, including all 181 existing cases. No research measurements were taken.
+
+## Phase 5A completed on 26 November 2026
+
+- Implemented six local endpoints with hash-only demonstration authentication, streamed JSON validation, owner-scoped retrieval and bounded audit history.
+- Verified loopback Uvicorn startup, health, OpenAPI, a fictional request and clean shutdown. All 281 software test cases passed.
+
 ## Pending tasks
 
 - Review the research question, draft requirements and threat model.
 - Confirm record eligibility and applicable terms, and clarify the ethics methodology before secondary-data processing, derived annotation or evaluation.
 - Finalise the decision protocol, reference labelling, metrics and analysis plan before evaluation.
-- Design and implement authenticated context provisioning and caller binding after the next phase is approved.
+- Implement PostgreSQL migrations and durable persistence adapters after the next phase is approved. Production identity and deployment controls remain separate work.
 
 ## Known risks and blockers
 

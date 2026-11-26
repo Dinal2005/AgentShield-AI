@@ -82,6 +82,31 @@ The checked-in unit fixtures are fictional software inputs. They are separate fr
 
 The engines were reviewed and hardened at the controlled context and configuration boundaries. The synthetic suite covers exact identity matching, grant removal, scope confinement and failure behaviour. Authenticated provisioning and research verification remain separate work. See the [security verification report](docs/evaluation/security_verification.md).
 
+## Phase 4E core authorisation service
+
+The framework-independent service binds a controlled caller to the current reviewed context, checks fact freshness, invokes only the context-aware engine and requires a journal write before returning. Local provisioning and lookup use synthetic identity handles and in-memory stores. Production authentication and PostgreSQL durability remain future work. See the [authorisation service design](docs/architecture/authorisation_service.md).
+
+## Phase 5A local REST API
+
+The local FastAPI app exposes health, synthetic tool metadata, restricted policy metadata, contextual decisions, owner-only retrieval and auditor-scoped history. It uses the Phase 4E service and a volatile journal. The API distinguishes evaluated `DENY` responses from HTTP validation and service errors. See the [API specification](docs/architecture/api_specification.md).
+
+Run the API only on loopback. The verified startup command is:
+
+```sh
+.venv/bin/python -m backend.api
+```
+
+With no configured bearer digest, health reports unavailable and protected routes reject requests. Generate a high-entropy local bearer key in the launch shell and supply only its digest to the server. For example:
+
+```sh
+demo_bearer=$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')
+export AGENTSHIELD_OPERATOR_DIGEST=$(printf '%s' "$demo_bearer" | shasum -a 256 | cut -d' ' -f1)
+export AGENTSHIELD_OPENAPI_ENABLED=true
+.venv/bin/python -m backend.api
+```
+
+The app loads optional settings from the ignored `.env`. `GET /health` and opt-in `GET /openapi.json` are available at `http://127.0.0.1:8000` by default. To authorise a fictional proposal, send the generated key in the Bearer header and use the OpenAPI request example. Stop the server with Ctrl+C and clear the shell variables after use. Provision a separate digest for the auditor capability if needed. Do not reuse these demonstration keys elsewhere.
+
 ## Local development environment
 
 The reference setup was verified on Apple Silicon macOS using Homebrew Python 3.11.18 at `/opt/homebrew/bin/python3.11` and pip 26.2.2 inside `.venv`. To reproduce it on the verified platform, run these commands from the repository root with a verified Python 3.11 interpreter on your PATH.
@@ -96,7 +121,7 @@ python3.11 -m venv .venv
 
 The VS Code workspace settings use `.venv` with the Python and Ruff extensions. If VS Code already has an interpreter selected for this workspace, use **Python: Select Interpreter** to choose the one in `.venv`.
 
-Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 4D suite passed 181 synthetic software tests, including the 157 existing cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
+Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 5A suite passed 281 synthetic software tests, including the 228 existing cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
 
 Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. PostgreSQL 16 configuration is planned for the database architecture phase.
 

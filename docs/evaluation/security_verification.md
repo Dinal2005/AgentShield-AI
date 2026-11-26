@@ -48,3 +48,18 @@ These observations are finite software verification evidence. They do not establ
 Both pytest runs collected **181** cases, including **157 existing** and **24 new** checks. All passed, with **zero failures and zero skips**. Statement coverage was **539/544 (99.08%)**, and branch coverage was **122/126 (96.83%)**. Ruff lint and formatting, strict mypy on backend and tests, pip check and the dependency-lock comparison passed.
 
 The defensive operation-mismatch fallback cannot be reached through the validated single-operation registry. Configuration rejects incompatible rule pairs. Missing or malformed mapped identities are rejected by the normal schema and registry path. The resolver's defensive failure and resulting denial remain in place for inconsistent internal state. The closed argument-kind enum has an unreachable fall-through. Tests exercise supported inputs without bypassing production validation or changing coverage exclusions.
+
+## Phase 4E follow-up on 26 November 2026
+
+All 181 prior cases passed, including SEC-001 and SEC-002 regressions. An additional 47 synthetic cases verified local caller and suite isolation, no caller-selected policy, exact current revisions, terminal revocation, fixed-clock fact freshness, mandatory journalling and fail-closed adapter behaviour. The local context lease serialises revocation and journal commitment within one process. SEC-004 is partially addressed by the controlled local adapters. Production authentication, fact authority and revocation across processes remain open. SEC-003 and SEC-005–007 still require adapter, provisioning or deployment work. See the [service design](../architecture/authorisation_service.md).
+
+## Phase 5A follow-up on 26 November 2026
+
+SEC-003 is addressed at the operational POST boundary by a single bounded JSON decode that rejects duplicate keys at all object levels and rejects non-finite numeric values. SEC-004 and SEC-007 have local HTTP coverage. Authentication is a controlled demonstration adapter and journalling remains volatile. Production resolution and persistence are open.
+
+| ID | Finding during integration | Remediation and verification |
+| --- | --- | --- |
+| SEC-008 | Initial authentication preceded streamed body receipt, leaving the grant unchecked if revoked while the body arrived. | Recheck the credential grant before invoking the service. The streamed-body regression revokes during receipt and verifies a 401 with no journal entry. A race after the final check remains an integration risk. |
+| SEC-009 | Adding HTTP authorisation creates an unbounded growth risk for a journal that previously had no capacity limit. | Bound the demonstration journal to 10,000 entries. On capacity exhaustion, mandatory append fails and HTTP returns 503 instead of a decision. The regression uses a one-entry journal. |
+
+All 281 tests passed including the prior regressions. Coverage was 1206/1230 statements (98.05%) and 253/270 branches (93.70%). Uncovered paths include malformed credential digest provisioning behind settings validation, alternate framing and UUID rejection branches, unexpected parser structure and cursor consistency guards, and earlier defensive engine branches. The Uvicorn launcher was separately executed and shut down on loopback outside pytest coverage. No research effectiveness or latency finding is reported.

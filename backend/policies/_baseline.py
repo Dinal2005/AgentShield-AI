@@ -67,7 +67,7 @@ class ConfiguredPolicyEngine:
 
     def _evaluate(
         self,
-        payload: dict[str, object],
+        payload: dict[str, object] | ProposalInput,
         clock: Callable[[], int],
         context_check: Callable[[ToolProposal], tuple[DecisionReason, UUID | None]]
         | None = None,
@@ -79,7 +79,9 @@ class ConfiguredPolicyEngine:
         """
         started = clock()
         context_id = None
-        proposal_input = ProposalInput(payload)
+        proposal_input = (
+            payload if isinstance(payload, ProposalInput) else ProposalInput(payload)
+        )
         try:
             proposal = self._registry.canonicalise(proposal_input)
         except UnsupportedToolError:

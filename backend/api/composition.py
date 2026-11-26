@@ -1,0 +1,147 @@
+"""Construct a fictional, process-local demonstrator using existing services."""
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+from backend.api.schemas import PolicyMetadata, ToolMetadata
+from backend.api.security import BearerStore, CredentialGrant
+from backend.api.settings import ApiSettings
+from backend.domain.context import (
+    ContextProvenance,
+    DestinationScope,
+    OperationPermission,
+    RecipientScope,
+    ResourceScope,
+    ScopedIdentity,
+    TrustedTaskContext,
+)
+from backend.domain.contracts import OperationType, PolicyEngine
+from backend.policies.configuration import PolicyDefinition, PolicyRule, PolicyVersion
+from backend.registry.tools import (
+    ArgumentKind,
+    ArgumentSpec,
+    EffectBinding,
+    ToolDefinition,
+    ToolRegistry,
+)
+from backend.services.authorisation import AuthorisationService
+from backend.services.context_provider import InMemoryContextStore
+from backend.services.identity import InMemoryIdentityProvider, VerifiedCaller
+from backend.services.journal import InMemoryDecisionJournal
+from backend.services.policy_provider import InMemoryPolicyProvider, OperationalPolicy
+
+DEMO_TASK_ID = UUID(int=17)
+
+
+@dataclass(frozen=True, slots=True)
+class Runtime:
+    """Controlled application dependencies shared by route handlers."""
+
+    service: AuthorisationService
+    credentials: BearerStore
+    journal: InMemoryDecisionJournal
+    tools: tuple[ToolMetadata, ...]
+    policies: tuple[PolicyMetadata, ...]
+
+
+def compose_demo(settings: ApiSettings) -> Runtime:
+    """Provision isolated fictional records and configured hash-only credentials."""
+    now = datetime.now(UTC)
+    expires = now + timedelta(hours=8)
+    tool = ToolDefinition(
+        tool_id=UUID(int=11),
+        registry_revision=1,
+        suite="demo",
+        name="read_document",
+        description="Review a fictional document.",
+        operation=OperationType.READ,
+        arguments=(ArgumentSpec(name="document", kind=ArgumentKind.IDENTITY),),
+        resources=(EffectBinding(argument="document", namespace="documents"),),
+        effects_complete=True,
+    )
+    registry = ToolRegistry(revision=1, definitions=(tool,))
+    version = PolicyVersion(
+        version_id=UUID(int=12),
+        revision=1,
+        registry_revision=registry.revision,
+        registry_digest=registry.digest,
+        definition=PolicyDefinition(
+            policy_id=UUID(int=13),
+            suite="demo",
+            engine=PolicyEngine.CONTEXT_AWARE,
+            name="local_demonstration",
+        ),
+        rules=(
+            PolicyRule(rule_id=UUID(int=14), tool=tool.name, operation=tool.operation),
+        ),
+    )
+    contexts = InMemoryContextStore(frozenset())
+    identities: dict[UUID, VerifiedCaller] = {}
+    entries: list[tuple[str, CredentialGrant]] = []
+    for index, digest in enumerate((settings.operator_digest, settings.auditor_digest)):
+        if digest is None:
+            continue
+        principal, handle = UUID(int=20 + index), UUID(int=30 + index)
+        identities[handle] = VerifiedCaller(
+            principal_id=principal,
+            authority="local_demo",
+            suites=frozenset({"demo"}),
+            valid_from=now,
+            expires_at=expires,
+        )
+        entries.append((digest, CredentialGrant(handle, audit=index == 1)))
+        contexts.provision(
+            TrustedTaskContext(
+                context_id=UUID(int=40 + index),
+                revision=1,
+                task_id=DEMO_TASK_ID,
+                principal_id=principal,
+                suite="demo",
+                purpose="review_fictional_document",
+                operations=frozenset(
+                    {OperationPermission(tool=tool.name, operation=tool.operation)}
+                ),
+                resources=ResourceScope(
+                    identities=frozenset(
+                        {ScopedIdentity(namespace="documents", canonical_id="Doc-A")}
+                    )
+                ),
+                recipients=RecipientScope(),
+                destinations=DestinationScope(),
+                conditions=(),
+                provenance=ContextProvenance(
+                    evidence_id=UUID(int=15), reviewer_id=UUID(int=16), reviewed_at=now
+                ),
+                valid_from=now,
+                expires_at=expires,
+            )
+        )
+    journal = InMemoryDecisionJournal()
+    service = AuthorisationService(
+        InMemoryIdentityProvider(identities),
+        contexts.reader(),
+        InMemoryPolicyProvider((OperationalPolicy(registry, version),)),
+        journal,
+    )
+    return Runtime(
+        service,
+        BearerStore(tuple(entries)),
+        journal,
+        (
+            ToolMetadata(
+                tool=tool.name, suite=tool.suite, registry_revision=registry.revision
+            ),
+        ),
+        (
+            PolicyMetadata(
+                policy_id=version.definition.policy_id,
+                suite=version.definition.suite,
+                engine=version.definition.engine,
+                policy_version=version.version_id,
+                revision=version.revision,
+                active=True,
+                configuration_digest=version.digest,
+            ),
+        ),
+    )

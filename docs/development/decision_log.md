@@ -28,3 +28,7 @@
 | D-024 | 25 November 2026 | Share permission and decision construction across both engines. | Context checks can only narrow a baseline grant and both engines share preparation and timing boundaries. |
 | D-025 | 25 November 2026 | Require separate bound context evidence and an explicit reviewed effect map. | Fail closed on missing facts and effects while retaining legacy static behaviour. |
 | D-026 | 26 November 2026 | Enforce the typed context boundary and directly revalidate configuration instances. | Prevent implicit mapping acceptance and reject undeclared unchecked configuration fields before decisions. |
+| D-027 | 26 November 2026 | Use controlled local identity and contextual policy providers with no static fallback. | Preserve separation between the operational service and research comparison. |
+| D-028 | 26 November 2026 | Lease the current context through mandatory journalling and make local revocation terminal. | Keep the local decision and revision consistent without durable infrastructure. |
+| D-029 | 26 November 2026 | Use a locally provisioned hash-only bearer adapter and server-selected contextual policy. | Keep HTTP identity and operational permissions separate from proposal input. |
+| D-030 | 26 November 2026 | Decode bounded streams once and scope history to the authenticated principal. | Reject ambiguous JSON and prevent cross-principal record access. |

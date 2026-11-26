@@ -20,3 +20,11 @@ The domain keeps context evidence separate from proposal input, verifies its dec
 ## Phase 4D boundary hardening
 
 Context evaluation requires a typed TrustedContextInput from the separate evidence channel before recursively revalidating it. Policy and registry instances are strictly revalidated at engine construction, including nested configuration fields. See the [security verification report](../evaluation/security_verification.md) for findings, evidence and service responsibilities.
+
+## Phase 5A HTTP demonstration boundary
+
+Controlled local provisioning supplies separate SHA-256 references to high-entropy bearer keys. The store compares digests in constant time and retains no plaintext keys. A matched grant resolves identity through the existing controlled provider. Audit capability comes from provisioning. No caller body or header claim can assign a role or principal. Submission rechecks grant revocation after streaming the body. Revocation of a key after the final check may still race with an in-flight decision.
+
+Request streaming is bounded and raw JSON validation rejects duplicate members and non-finite numbers before the service sees a mapping. Protected retrieval is owner-scoped, and the auditor capability exposes only that principal's bounded audit pages. Cursors are bound to caller, route and filter through a process-local integrity key. Local startup disables access logs and proxy headers. Host restrictions and explicit loopback CORS allowlists are additional transport controls and supply no authentication.
+
+Production deployment still requires HTTPS, external identity management, credential rotation, request timeouts and rate limits, verified reverse proxy behaviour, durable audit and revocation, and distributed coordination. The local application has not been exposed publicly. See the [API specification](api_specification.md).
