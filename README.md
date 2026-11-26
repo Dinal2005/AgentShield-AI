@@ -163,6 +163,10 @@ Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/p
 
 Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. Phase 5B verified the local PostgreSQL 16 service.
 
+## Phase 7 verification and research gates
+
+The local demonstrator passed software release verification on 26 November 2026. The baseline uses Python 3.11.18, pip 26.2.2, Node 24.21.0, npm 11.19.0 and a pinned PostgreSQL Compose image. Use the locked dependencies and local startup instructions above. See the [software verification summary](docs/evaluation/software_verification_summary.md) and [research readiness assessment](docs/research/research_readiness.md).
+
 ## Primary reference
 
 Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer, M., and Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents*. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track. [NeurIPS proceedings](https://proceedings.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html).

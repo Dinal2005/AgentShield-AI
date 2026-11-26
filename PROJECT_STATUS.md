@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 6 — Local React and TypeScript dashboard. Implemented and verified on 26 November 2026. Production identity and durable context lifecycle remain pending. Sampling, annotation and evaluation require separate research approval. See the [demonstration and verification guide](docs/development/frontend_demo.md).
+Phase 7 — Local system integration, security verification and research readiness review completed on 26 November 2026. Checkpoint 006 is the recommended local software freeze baseline. Production identity and durable context lifecycle remain deferred. Experimental preparation and evaluation require separate approval. See the [software verification summary](docs/evaluation/software_verification_summary.md) and [research approval gates](docs/research/research_readiness.md).
 
 ## Phase 1 completed on 25 November 2026
 

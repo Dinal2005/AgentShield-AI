@@ -41,3 +41,7 @@
 - Verify credentials via live tool metadata and scope protected state to an in-memory session. Route protection in the browser complements independent authorisation on every backend request.
 - Summarise only the 50 most recent unique decisions returned for this session's submissions. Retrieve history by UUID and enrich audit events through the same principal-scoped API.
 - Keep policy comparison educational and reserve the research page for future approved evidence. Use the existing backend-selected context-aware policy for the playground.
+
+## 26 November 2026 — Phase 7 release review
+
+Recommend checkpoint 006 as the local software demonstrator freeze baseline. Hold any research configuration freeze until ethics, historical linkage, independent review, pilot feasibility and paired evaluation protocols receive separate approval. The [software evidence](../evaluation/software_verification_summary.md) records the verification basis.

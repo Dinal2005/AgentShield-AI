@@ -69,3 +69,34 @@ All 281 tests passed including the prior regressions. Coverage was 1206/1230 sta
 The dedicated PostgreSQL 16 test suite verified empty upgrade, disposable downgrade/re-upgrade, metadata drift check, owner-filtered reads, append-only runtime privileges, foreign key and duplicate rejection, a real deferred commit failure and bounded advisory-lock waiting. Both real failure paths prevented an authorisation response. The application failed closed for a closed port, invalid database authentication and an incorrect migration. No new confirmed policy bypass was identified. A database may still commit durably if the acknowledgement is lost. PostgreSQL mode has no automatic retry or memory fallback.
 
 All 305 database-enabled cases passed, including previous security regressions. Coverage was 1465/1507 statements and 296/320 branches. Uncovered paths include rare or defensive API framing and cursor guards, catalogue rejection branches, provisioning error/first-role paths in the reused test cluster and existing defensive engine branches. The real Uvicorn startup and provisioning commands were also executed separately. This is software verification.
+
+## Phase 7 review on 26 November 2026
+
+The local defensive regression suite passed against checkpoint 006. The HTTP boundary enforces credential and suite resolution, strict proposal validation and bounded streaming, duplicate-member and depth checks, and redacted error mapping. The service resolves one controlled contextual policy and the current caller/task/suite revision, checks fact freshness, preserves shared baseline checks and requires journal success. Repository queries bind owner and decision ID or owner and audit sequence. Auditor capability and cursor integrity are enforced. Browser review covered in-memory credentials, protected session cleanup and restricted principal reads. The release has no tool dispatcher. No new confirmed defect requiring local remediation was identified.
+
+| Finding | Phase 7 disposition |
+| --- | --- |
+| SEC-001 | Fixed and regression verified. Trusted evidence requires the typed input channel. |
+| SEC-002 | Fixed and regression verified. Nested snapshot validation stays strict. |
+| SEC-003 | Fixed at the HTTP boundary and regression verified. |
+| SEC-004 | Verified for local credential, task, current revision, revocation and fact authority. Durable cross-process authority remains deferred. |
+| SEC-005 | Version, compatibility and digest checks verified. Historical effect completeness and trustworthy publication still require approval. |
+| SEC-006 | Residual decision-to-use gap. The system authorises proposals and does not consume decisions to execute actions. |
+| SEC-007 | Local redaction and restricted append/read verified. Retention policy and production confidentiality remain open. |
+| SEC-008 | During-body revalidation regression verified. A race after the last credential grant check remains. |
+| SEC-009 | Volatile journal capacity regression verified. PostgreSQL deployment retention and storage exhaustion remain operational constraints. |
+
+### Accepted local limitations and consequences
+
+| Limitation | Consequence |
+| --- | --- |
+| Local bearer authentication and HTTP without production TLS | A valid bearer can be replayed while provisioned. A trusted local host and browser are assumed. Shared-host or public threat models are outside this evidence. |
+| Process-local identity, current context revision, revocation and trusted facts | SQL snapshots load at startup. Runtime lifecycle decisions are local, can diverge across processes and have no durable mutation contract. Fixed research snapshots cannot validate distributed authority. |
+| Credential race after final check and decision-to-use freshness | A credential can change after verification. A context can change after a committed decision. Results represent authorisation at the evaluation instant. |
+| Ambiguous database commit acknowledgement and non-idempotent retries | A 503 can coexist with a committed pair. Blind retry can create another decision. A specific known identifier can be reconciled via authorised lookup. |
+| Browser cancellation and sign-out | Local data and requests clear, while an accepted write can finish on the server. Application sign-out has no server-side revocation effect. |
+| Schema owner and database administrator privileges | Database administrators can change records. Append-only enforcement applies to the restricted runtime role. |
+| Distributed rate limiting and production hardening are absent | Verification does not establish availability under hostile load or production infrastructure guarantees. |
+| Tool execution is absent | Offline predictions cannot establish prevented downstream side effects, end-to-end agent security or benchmark attack success rates. |
+
+See the [software verification summary](software_verification_summary.md) for commands, coverage and live evidence.

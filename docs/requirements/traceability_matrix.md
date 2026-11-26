@@ -125,3 +125,30 @@ The opt-in suite is tests/integration/test_postgres_journal.py. No research reco
 | NFR-008 | Loopback Vite, FastAPI and PostgreSQL | T-10 live demonstration and backend integration checks. |
 
 See the [demonstration guide](../development/frontend_demo.md) for evidence and verification commands.
+
+## Phase 7 requirements audit — 26 November 2026
+
+The baseline priorities and acceptance criteria still apply. Verification below is for the declared local software scope. FR-010 and NFR-006 require separate research approval. See the [software evidence](../evaluation/software_verification_summary.md), [security regressions](../evaluation/security_verification.md) and [research gates](../research/research_readiness.md).
+
+| ID | Requirement | Priority | Status | Implementation | Verification | Outstanding acceptance or scope |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | Validate and canonicalise tool proposals against a versioned tool registry. | Must have | Verified | Domain proposals, registry and API schemas | Proposal, registry and local API tests | None for the declared synthetic registry. Historical tools require separate mapping. |
+| FR-002 | Resolve separately reviewed task context for a bound caller and task. | Must have | Verified | Context provider, service and API credential binding | Trusted context, service and local API tests | None for local scope. Durable lifecycle remains outside this profile. |
+| FR-003 | Evaluate fixed tool and operation pairs. | Must have | Partially verified | Static engine and configuration loader | Static rule matrix and loader tests | Freeze and approve the actual research allowlist. |
+| FR-004 | Enforce trusted purpose, operation and explicit task conditions. | Must have | Verified | Context-aware engine and timed fact observations | Context engine and service tests | None for provisioned fictional evidence. Historical fact evidence remains open. |
+| FR-005 | Enforce resource scopes. | Must have | Verified | Registry resource bindings and context-aware engine | Scope unit tests and fictional ALLOW and DENY | None for declared tool effects. Historical effect coverage remains open. |
+| FR-006 | Enforce recipient and destination scopes. | Must have | Verified | Registry endpoint bindings and context-aware engine | Multi-target and unresolved endpoint unit tests | None for the declared synthetic schemas. |
+| FR-007 | Return explainable ALLOW or DENY without invoking tools. | Must have | Verified | PolicyDecision and HTTP DecisionResponse | Decision model, endpoint and browser tests | None for the local release. |
+| FR-008 | Persist minimal decisions and audit events. | Must have | Verified | PostgreSQL journal and Alembic constraints | Real commit, rollback, restart and privacy tests | None for the local transaction contract. |
+| FR-009 | Expose a versioned decision API and restricted inspection endpoints. | Must have | Verified | FastAPI versioned router and credential boundary | Local HTTP and PostgreSQL tests plus live browser demonstration | None for the documented local endpoints. |
+| FR-010 | Run both frozen policies on the same approved offline proposals. | Must have, subject to research approval | Pending | Proposed offline evaluation architecture | Protocol review only | Implement an approved paired runner, manifest and label isolation. |
+| FR-011 | Provide a read-only dashboard and synthetic demonstration. | Could have | Verified | React dashboard and bounded session history | Playwright, live demo and independent API tests | None for the local dashboard contract. |
+| FR-012 | Keep action execution and raw research record endpoints outside release scope. | Won't have for this release | Verified | API route and dependency inventory | Route inspection and local API tests | Maintain the exclusion in future phases. |
+| NFR-001 | Isolate trusted context and policy configuration from untrusted input. | Must have | Verified | Controlled bootstrap and context lease | Strict domain, service and API isolation tests | None at the process-local boundary. Distributed authority is deferred. |
+| NFR-002 | Minimise data and enforce least privilege and lifecycle controls. | Must have | Partially verified | Redacted API and append-only PostgreSQL role | HTTP redaction and real role tests | Approve retention and broader operational lifecycle controls. |
+| NFR-003 | Keep policy logic deterministic and framework independent. | Must have | Verified | Framework-independent policy engine | Synthetic fixed-time static and context-aware tests and import review | Freeze the exact snapshots before research execution. |
+| NFR-004 | Externalise secrets and validate configuration before serving. | Must have | Verified | Loopback API settings, DB configuration and Git exclusions | Configuration, startup and database-mode tests | None for the local configuration contract. |
+| NFR-005 | Handle storage and service failures without issuing permissions. | Must have | Verified | Mandatory DecisionJournal and safe error adapter | Service fault tests and real commit and lock-wait failure checks | Ambiguous commit acknowledgement remains a documented limitation. |
+| NFR-006 | Document policy-only and API measurement conditions. | Should have | Pending | Timing boundary documentation and draft analysis protocol | Code and protocol review | Approve the harness, capture paired durations and export versioned environment metadata. |
+| NFR-007 | Make optional UI keyboard-accessible and responsive. | Could have | Verified | Responsive shell, keyboard navigation and labelled status | Playwright widths and live Chrome checks | Full assistive technology and cross-browser conformance remain outside current evidence. |
+| NFR-008 | Keep deployment on a single local application and database. | Should have | Verified | Loopback FastAPI, Vite and Compose PostgreSQL | Live system startup and shutdown | None for the documented single-host topology. |

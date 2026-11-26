@@ -1,6 +1,6 @@
 # Deployment architecture
 
-Proposed local deployment for development and demonstration. Run FastAPI in one local process, with PostgreSQL 16 in a local Compose service when implementation is approved. Bind to loopback by default, use a persistent local volume for PostgreSQL and avoid public database ports where network topology allows. A local browser may serve the optional dashboard from the same origin. A separate offline Python process runs only after research approval and reads the archive without writing it.
+The local demonstration runs FastAPI in one loopback process with PostgreSQL 16 under Compose. A separate loopback Vite process serves the browser dashboard and proxies the selected API routes. PostgreSQL uses a named local volume. A separate offline Python evaluation process remains proposed and requires research approval.
 
 Use separate runtime and provisioning database roles, environment-based configuration, local secret storage and a readiness probe. Keep backups and research files outside version control. Pin versions and record environment deviations. A shared process and database reduce operational complexity while retaining a single-host failure domain. See the [deployment diagram](uml_diagrams.md#10-deployment). Public hosting, distributed queues and orchestration are outside the proposed release.
 

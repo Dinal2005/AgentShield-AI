@@ -1,6 +1,6 @@
 # Architecture diagrams
 
-All diagrams describe the proposed design. Mermaid flowcharts express system context, use cases, activities and deployment informally. They do not carry formal UML actor, activity-token or deployment metamodel semantics. The [domain model](domain_model.md), [policy design](policy_engine_design.md) and [database specification](database_design.md) define contract details.
+Runtime diagrams describe the local implementation. Offline research nodes are explicitly pending. Mermaid flowcharts express system context, use cases, activities and deployment informally. They do not carry formal UML actor, activity-token or deployment metamodel semantics. The [domain model](domain_model.md), [policy design](policy_engine_design.md) and [database specification](database_design.md) define contract details.
 
 ## 1. System context
 
@@ -11,23 +11,23 @@ flowchart LR
     Reviewer[Authorised reviewer] -->|Provisions reviewed context| Control[Restricted provisioning workflow]
     Control -->|Trusted snapshots| Gateway
     Auditor[Auditor] -->|Reads redacted journal| Gateway
-    Archive[Published archive] -->|Read-only source| Offline[Offline research harness]
+    Archive[Published archive] -->|Read-only source| Offline[Pending offline research harness]
     Researcher[Research team] --> Offline
-    Offline -->|Approved aggregates| Dashboard[Optional dashboard]
-    Dashboard -->|Runtime inspection| Gateway
+    Dashboard[React dashboard] -->|Local runtime inspection| Gateway
 ```
 
 ## 2. Component architecture
 
 ```mermaid
 flowchart TD
-    UI[Optional dashboard] --> API[FastAPI adapter]
+    UI[React dashboard] --> API[FastAPI adapter]
     API --> Service[AuthorisationService]
     Service --> Domain[Validation and policy domain]
-    Service --> Ports[ContextReader, PolicyReader, DecisionJournal]
-    SQL[SQLAlchemy adapters] -->|Implement| Ports
+    Service --> Local[Process-local identity, context and policy providers]
+    Service --> SQL[PostgreSQL DecisionJournal]
     SQL --> DB[PostgreSQL 16]
-    Runner[Offline policy runner] -->|Imports| Domain
+    DB -.->|Startup context snapshots and policy digest check| Local
+    Runner[Pending offline policy runner] -->|Imports| Domain
 ```
 
 ## 3. Use case model
@@ -38,7 +38,7 @@ flowchart LR
     Caller --> Inspect([Inspect own decision])
     Reviewer[Reviewer] --> Provision([Provision reviewed context])
     Auditor[Auditor] --> Audit([Inspect audit events])
-    Researcher[Researcher] --> Compare([Compare frozen policies offline])
+    Researcher[Researcher] --> Compare([Pending paired comparison])
     Compare --> Export([Review aggregate results])
 ```
 
@@ -59,13 +59,14 @@ classDiagram
         class DecisionReason
         class AuditEvent
     }
-    namespace Research {
+    namespace PendingResearch {
         class SourceReference
         class EvaluationCase
         class ReferenceDecision
         class EvaluationRun
         class EvaluationResult
     }
+    %% Persistence and domain names describe logical roles.
     ToolProposal --> ToolDefinition : validated by
     TrustedTaskContext *-- ResourceScope
     TrustedTaskContext *-- RecipientScope
@@ -101,14 +102,16 @@ sequenceDiagram
     Service->>Store: Begin and insert decision and audit
     alt Transaction commits
         Store-->>Service: Commit confirmed
+        Service->>Context: Release local lease
         Service-->>API: DecisionResponse
         API-->>Caller: 200 ALLOW or DENY
     else Persistence failure
         Store-->>Service: Safe AuditError
+        Service->>Context: Release local lease
         Service-->>API: Typed error
         API-->>Caller: 503
     end
-    Service->>Context: Release local lease
+
 ```
 
 ## 6. Static policy activity
@@ -170,14 +173,14 @@ flowchart LR
     subgraph Control[Restricted provisioning boundary]
         Context[Reviewed context and frozen policy]
     end
-    subgraph Research[Offline research boundary]
+    subgraph Research[Pending offline research boundary]
         Raw[Read-only archive] --> Runner[Offline policy runner]
         Runner --> Analyst[Analysis and aggregate export]
         References[Independent reference decisions] --> Analyst
     end
     Agent --> API --> Engine --> Journal
     Context --> Engine
-    Context -->|Frozen approved inputs| Runner
+    Approved[Pending separate approved research snapshots] -.-> Runner
 ```
 
 ## 10. Deployment
@@ -185,10 +188,31 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph Host[Local development host]
-        Client[Local HTTP client] -->|Loopback HTTP| App[FastAPI process]
+        Browser[Local browser] -->|Loopback 5173| Vite[Vite process]
+        Vite -->|Scoped loopback proxy| App[FastAPI process]
+        Client[Local API client] -->|Loopback HTTP| App
         App -->|Restricted role on loopback 55432| DB[PostgreSQL 16 Compose service]
         Owner[Alembic and local provisioning] -->|Schema owner| DB
         DB --> Volume[Persistent local volume]
-        Archive[Ignored archive storage] -->|Read only| Runner[Separate offline Python process]
+        Archive[Ignored archive storage] -->|Read only| Runner[Pending separate offline Python process]
     end
+```
+
+## 11. Proposed research evaluation workflow
+
+Pending approval. The runtime dashboard and journal are separate from this workflow.
+
+```mermaid
+flowchart LR
+    Archive[Published archive and historical source] --> Eligibility[Eligible proposals and trusted evidence]
+    Eligibility --> Split[Freeze development and held-out task groups]
+    Split --> Inputs[Freeze canonical inputs and shared baseline]
+    Inputs --> Static[Static evaluator]
+    Inputs --> Contextual[Context-aware evaluator]
+    Eligibility --> Review[Independent reference review]
+    Review --> Labels[Restricted reference decisions]
+    Static --> Analysis[Paired analysis after predictions]
+    Contextual --> Analysis
+    Labels --> Analysis
+    Analysis --> Report[Approved aggregate reporting]
 ```
