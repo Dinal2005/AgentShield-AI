@@ -100,3 +100,14 @@ Software verification comprises 47 new service and adapter cases. FR-009 and the
 | FR-009, FR-012, NFR-004, NFR-008 | backend/api/app.py, settings.py and routes.py provide six documented local routes with loopback startup, controlled configuration and no execution routes. | Production security and adapter deployment. |
 
 SEC-001 and SEC-002 remain passing. FR-010 and optional frontend work remain pending.
+
+## Phase 5B verification
+
+| Requirements | Verified PostgreSQL evidence | Remaining criteria |
+| --- | --- | --- |
+| FR-007, FR-008, NFR-005 | backend/database/journal.py and 0001_operational_journal. Real insert and deferred commit failures roll back both records. HTTP returns 503 with no decision. | Recovery from ambiguous commit and request idempotency if required. |
+| FR-009, NFR-002 | PostgreSQL filters principal in owner and audit queries. Tests cover foreign and unknown reads, restricted audit access, bounded keysets and restart persistence. | Production identity, retention and database role review. |
+| FR-002, FR-003, NFR-001, NFR-004 | Checked migration and registry binding, provisioned reviewed provenance, rejected insecure defaults, separated owner and runtime DDL rights. | Durable context lifecycle, facts and revocation. |
+| NFR-008 | Verified dedicated PostgreSQL 16 Compose service and two loopback API starts. | Deployment hardening and operational monitoring. |
+
+The opt-in suite is tests/integration/test_postgres_journal.py. No research record was used. FR-010 remains gated.

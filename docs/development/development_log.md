@@ -79,3 +79,9 @@ Both pytest runs collected and passed 228 tests, comprising 181 existing and 47 
 Implemented the FastAPI factory, local bearer boundary, bounded JSON streaming, six routes, OpenAPI and safe redacted error mapping. Retained the service and domain contracts. Added decision lookup and a capacity limit to the in-memory journal. Verified credential revocation after streaming and owner-scoped history. Ran the Uvicorn entry point with an ephemeral fictional credential on loopback, checked health and OpenAPI 200 and a fictional ALLOW, then verified graceful shutdown.
 
 Both pytest runs collected and passed 281 software cases, comprising all 228 existing cases and 53 new HTTP and configuration cases. Zero failed and zero skipped. Backend statement coverage was 1206/1230 (98.05%) and branch coverage 253/270 (93.70%). Ruff, strict mypy, pip check and dependency-lock comparison passed. See the [security report](../evaluation/security_verification.md) for uncovered guards. No research measurement occurred.
+
+## 26 November 2026 — Phase 5B
+
+Verified checkpoint 004 at 3ece5b52e5688dd80c0df00b1b0baac6d233118c. Started the dedicated PostgreSQL 16.15 Compose service on loopback port 55432. Applied Alembic revision 0001_operational_journal and provisioned fictional metadata and a restricted runtime role. Alembic check reported no new upgrade operations. Used a separate disposable database on port 55433 for destructive migration and rollback verification.
+
+Both database-enabled pytest runs passed 305 tests, comprising 281 existing, six new unit and 18 new PostgreSQL integration cases. Zero failures or skips. Backend statement coverage was 1465/1507 (97.21%) and branch coverage 296/320 (92.50%). Ruff, strict mypy, pip check and the lock comparison passed. Verified two separate loopback Uvicorn processes and retrieval of persisted fictional decisions and events after API restart. No research measurement was made.

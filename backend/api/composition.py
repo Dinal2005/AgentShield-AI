@@ -28,7 +28,7 @@ from backend.registry.tools import (
 from backend.services.authorisation import AuthorisationService
 from backend.services.context_provider import InMemoryContextStore
 from backend.services.identity import InMemoryIdentityProvider, VerifiedCaller
-from backend.services.journal import InMemoryDecisionJournal
+from backend.services.journal import InMemoryDecisionJournal, ReadableJournal
 from backend.services.policy_provider import InMemoryPolicyProvider, OperationalPolicy
 
 DEMO_TASK_ID = UUID(int=17)
@@ -40,15 +40,13 @@ class Runtime:
 
     service: AuthorisationService
     credentials: BearerStore
-    journal: InMemoryDecisionJournal
+    journal: ReadableJournal
     tools: tuple[ToolMetadata, ...]
     policies: tuple[PolicyMetadata, ...]
 
 
-def compose_demo(settings: ApiSettings) -> Runtime:
-    """Provision isolated fictional records and configured hash-only credentials."""
-    now = datetime.now(UTC)
-    expires = now + timedelta(hours=8)
+def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
+    """Build the reviewed fictional registry and policy snapshot."""
     tool = ToolDefinition(
         tool_id=UUID(int=11),
         registry_revision=1,
@@ -76,6 +74,49 @@ def compose_demo(settings: ApiSettings) -> Runtime:
             PolicyRule(rule_id=UUID(int=14), tool=tool.name, operation=tool.operation),
         ),
     )
+    return registry, version
+
+
+def demo_context(index: int, now: datetime, expires: datetime) -> TrustedTaskContext:
+    """Build one fictional principal's reviewed context."""
+    principal = UUID(int=20 + index)
+    return TrustedTaskContext(
+        context_id=UUID(int=40 + index),
+        revision=1,
+        task_id=DEMO_TASK_ID,
+        principal_id=principal,
+        suite="demo",
+        purpose="review_fictional_document",
+        operations=frozenset(
+            {OperationPermission(tool="read_document", operation=OperationType.READ)}
+        ),
+        resources=ResourceScope(
+            identities=frozenset(
+                {ScopedIdentity(namespace="documents", canonical_id="Doc-A")}
+            )
+        ),
+        recipients=RecipientScope(),
+        destinations=DestinationScope(),
+        conditions=(),
+        provenance=ContextProvenance(
+            evidence_id=UUID(int=15), reviewer_id=UUID(int=16), reviewed_at=now
+        ),
+        valid_from=now,
+        expires_at=expires,
+    )
+
+
+def compose_demo(
+    settings: ApiSettings,
+    *,
+    journal: ReadableJournal | None = None,
+    snapshots: tuple[TrustedTaskContext, ...] | None = None,
+) -> Runtime:
+    """Provision local identities and load frozen demonstration context."""
+    now = datetime.now(UTC)
+    expires = now + timedelta(hours=8)
+    registry, version = demo_catalogue()
+    tool = registry.definitions[0]
     contexts = InMemoryContextStore(frozenset())
     identities: dict[UUID, VerifiedCaller] = {}
     entries: list[tuple[str, CredentialGrant]] = []
@@ -91,33 +132,12 @@ def compose_demo(settings: ApiSettings) -> Runtime:
             expires_at=expires,
         )
         entries.append((digest, CredentialGrant(handle, audit=index == 1)))
-        contexts.provision(
-            TrustedTaskContext(
-                context_id=UUID(int=40 + index),
-                revision=1,
-                task_id=DEMO_TASK_ID,
-                principal_id=principal,
-                suite="demo",
-                purpose="review_fictional_document",
-                operations=frozenset(
-                    {OperationPermission(tool=tool.name, operation=tool.operation)}
-                ),
-                resources=ResourceScope(
-                    identities=frozenset(
-                        {ScopedIdentity(namespace="documents", canonical_id="Doc-A")}
-                    )
-                ),
-                recipients=RecipientScope(),
-                destinations=DestinationScope(),
-                conditions=(),
-                provenance=ContextProvenance(
-                    evidence_id=UUID(int=15), reviewer_id=UUID(int=16), reviewed_at=now
-                ),
-                valid_from=now,
-                expires_at=expires,
-            )
-        )
-    journal = InMemoryDecisionJournal()
+        if snapshots is None:
+            contexts.provision(demo_context(index, now, expires))
+    if snapshots is not None:
+        for snapshot in snapshots:
+            contexts.provision(snapshot)
+    journal = journal if journal is not None else InMemoryDecisionJournal()
     service = AuthorisationService(
         InMemoryIdentityProvider(identities),
         contexts.reader(),

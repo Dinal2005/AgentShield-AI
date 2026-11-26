@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5A — local FastAPI REST boundary. Completed on 26 November 2026. PostgreSQL persistence and production authentication remain pending. Sampling, annotation and evaluation require separate research approval.
+Phase 5B — PostgreSQL infrastructure and transactional persistence. Completed on 26 November 2026. Production identity and durable context lifecycle remain pending. Sampling, annotation and evaluation require separate research approval.
 
 ## Phase 1 completed on 25 November 2026
 
@@ -64,12 +64,17 @@ Phase 5A — local FastAPI REST boundary. Completed on 26 November 2026. Postgre
 - Implemented six local endpoints with hash-only demonstration authentication, streamed JSON validation, owner-scoped retrieval and bounded audit history.
 - Verified loopback Uvicorn startup, health, OpenAPI, a fictional request and clean shutdown. All 281 software test cases passed.
 
+## Phase 5B completed on 26 November 2026
+
+- Verified PostgreSQL 16.15, Alembic revision 0001_operational_journal, restricted database roles and atomic decision and audit commits.
+- Verified the local PostgreSQL-backed API across a restart and passed 305 software cases, including 18 real PostgreSQL cases. See the [database design](docs/architecture/database_design.md).
+
 ## Pending tasks
 
 - Review the research question, draft requirements and threat model.
 - Confirm record eligibility and applicable terms, and clarify the ethics methodology before secondary-data processing, derived annotation or evaluation.
 - Finalise the decision protocol, reference labelling, metrics and analysis plan before evaluation.
-- Implement PostgreSQL migrations and durable persistence adapters after the next phase is approved. Production identity and deployment controls remain separate work.
+- Review durable context lifecycle, production identity and deployment controls. Further implementation requires approval.
 
 ## Known risks and blockers
 

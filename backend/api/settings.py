@@ -28,6 +28,7 @@ class ApiSettings(BaseSettings):
     operator_digest: Digest | None = Field(default=None, repr=False)
     auditor_digest: Digest | None = Field(default=None, repr=False)
     cors_origins: tuple[str, ...] = ()
+    storage: Literal["memory", "postgres"] = "memory"
     openapi_enabled: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "WARNING"
 

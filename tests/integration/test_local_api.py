@@ -32,7 +32,7 @@ from backend.domain.context import (
 from backend.domain.contracts import OperationType
 from backend.services.context_provider import ConditionObservation, InMemoryContextStore
 from backend.services.exceptions import AuditError, ProviderError
-from backend.services.journal import InMemoryDecisionJournal
+from backend.services.journal import InMemoryDecisionJournal, JournalRecord
 from backend.services.policy_provider import InMemoryPolicyProvider
 
 pytestmark = pytest.mark.anyio
@@ -92,6 +92,11 @@ async def client_for(
         transport=httpx.ASGITransport(app=app), base_url="http://localhost"
     ) as client:
         yield client
+
+
+def memory_records(runtime: Runtime) -> tuple[JournalRecord, ...]:
+    assert isinstance(runtime.journal, InMemoryDecisionJournal)
+    return runtime.journal.records()
 
 
 def bearer(token: str) -> dict[str, str]:
@@ -216,7 +221,7 @@ async def test_credentials_fail_closed(
         assert_error(response, 401, "AUTHENTICATION_REQUIRED")
         assert response.headers["www-authenticate"] == "Bearer"
         assert token not in response.text
-        assert not runtime.journal.records()
+        assert not memory_records(runtime)
 
 
 async def test_allow_deny_and_unsupported_tool(
@@ -255,7 +260,7 @@ async def test_allow_deny_and_unsupported_tool(
             unknown.status_code == 200
             and unknown.json()["reason_code"] == "UNSUPPORTED_TOOL"
         )
-        assert len(runtime.journal.records()) == 3
+        assert len(memory_records(runtime)) == 3
 
 
 @pytest.mark.parametrize(
@@ -530,7 +535,7 @@ async def test_failures_cannot_return_operational_allow(
         response = await client.post(POST, json=payload, headers=bearer(tokens[0]))
         assert_error(response, status, code)
         assert sentinel not in response.text and sentinel not in caplog.text
-        assert "outcome" not in response.json() and not runtime.journal.records()
+        assert "outcome" not in response.json() and not memory_records(runtime)
 
 
 async def test_revocation_revisions_and_stale_facts_through_http(
@@ -631,7 +636,7 @@ async def test_revoked_credential_during_body_read_is_rejected_before_service(
             headers={**bearer(tokens[0]), "Content-Type": "application/json"},
         )
     assert_error(response, 401, "AUTHENTICATION_REQUIRED")
-    assert not runtime.journal.records()
+    assert not memory_records(runtime)
 
 
 async def test_journal_capacity_failure_does_not_return_allow(

@@ -30,3 +30,7 @@ Protected submission precedence is bearer and identity verification, media type 
 Every evaluated decision is returned with 200 whether ALLOW or DENY. Caller errors map to 401 or 403, and foreign or unknown decisions to the same 404 message. Mandatory audit and controlled provider failures return 503. Unexpected errors return a redacted 500 and log only a server-generated request correlation ID. The loopback Host and CORS middleware may reject transport requests before route error mapping. Sensitive responses use no-store and nosniff. Journalling remains volatile and capacity-bounded.
 
 The verified Uvicorn command is `.venv/bin/python -m backend.api`. See the [local startup instructions](../../README.md#phase-5a-local-rest-api). Engine durations retain their existing scope. No separate HTTP, service or research measurement is reported.
+
+## Phase 5B storage integration
+
+Routes remain unchanged. In explicit PostgreSQL mode, readiness checks the actual required migration and journal tables. Decision retrieval queries by principal and decision ID. Audit queries filter principal and use a sequence keyset with bounded lookahead, preserving append order across inserts. The HMAC cursor remains bound to principal and route, and is invalid after API restart. Unknown and foreign decisions share 404. Database read or mandatory journal failure yields a redacted 503. The memory adapter remains a separate verification mode.

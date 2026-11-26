@@ -66,7 +66,7 @@ _DECISION_EXAMPLE = {
 }
 SuiteQuery = Annotated[str, Query(pattern=r"^[A-Za-z][A-Za-z0-9_:-]{0,63}$")]
 LimitQuery = Annotated[int, Query(ge=1, le=100)]
-CursorQuery = Annotated[str | None, Query(max_length=74)]
+CursorQuery = Annotated[str | None, Query(max_length=84)]
 
 
 def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
@@ -103,7 +103,7 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
     )
     def health() -> HealthResponse | Response:
         """Report process response and local readiness with minimal metadata."""
-        if not runtime.credentials.ready():
+        if not runtime.credentials.ready() or not runtime.journal.ready():
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return HealthResponse(status="ready")
 
@@ -182,8 +182,8 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
         decision_id: UUID, identity: Annotated[AuthenticatedCaller, Depends(caller)]
     ) -> DecisionResponse:
         """Retrieve a redacted decision owned by the authenticated principal."""
-        record = runtime.journal.get(decision_id)
-        if record is None or record.principal_id != identity.caller.principal_id:
+        record = runtime.journal.owned(identity.caller.principal_id, decision_id)
+        if record is None:
             raise not_found()
         return DecisionResponse.from_decision(record.decision)
 
@@ -197,6 +197,9 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
         if not identity.grant.audit:
             raise forbidden()
         principal = identity.caller.principal_id
+        binding = f"audit/{principal}"
+        after = paginator.decode(binding, cursor)
+        rows = runtime.journal.audit_page(principal, after, limit + 1)
         items = tuple(
             AuditMetadata(
                 event_id=record.audit_id,
@@ -204,10 +207,14 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
                 actor_id=principal,
                 occurred_at=record.decision.decided_at,
             )
-            for record in runtime.journal.records()
-            if record.principal_id == principal
+            for _, record in rows[:limit]
         )
-        return paginator.page(items, f"audit/{principal}", cursor, limit)
+        return Page(
+            items=items,
+            next_cursor=paginator.encode(binding, rows[limit - 1][0])
+            if len(rows) > limit
+            else None,
+        )
 
     root.include_router(api)
     return root

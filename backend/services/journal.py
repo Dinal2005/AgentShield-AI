@@ -29,6 +29,24 @@ class DecisionJournal(Protocol):
         ...
 
 
+class ReadableJournal(DecisionJournal, Protocol):
+    """Journal with owner-filtered read support for the HTTP adapter."""
+
+    def owned(self, principal: UUID, decision_id: UUID) -> JournalRecord | None:
+        """Look up a decision for exactly one principal."""
+        ...
+
+    def audit_page(
+        self, principal: UUID, after: int, limit: int
+    ) -> tuple[tuple[int, JournalRecord], ...]:
+        """Return a bounded sequence-ordered page."""
+        ...
+
+    def ready(self) -> bool:
+        """Return storage readiness without revealing infrastructure details."""
+        ...
+
+
 class InMemoryDecisionJournal:
     """Thread-safe demonstration journal. Entries are process-local and volatile."""
 
@@ -51,6 +69,35 @@ class InMemoryDecisionJournal:
         """Fetch a single entry for the caller's subsequent ownership check."""
         with self._lock:
             return self._entries.get(decision_id)
+
+    def owned(self, principal: UUID, decision_id: UUID) -> JournalRecord | None:
+        """Look up a decision for exactly one principal."""
+        record = self.get(decision_id)
+        return (
+            record if record is not None and record.principal_id == principal else None
+        )
+
+    def audit_page(
+        self, principal: UUID, after: int, limit: int
+    ) -> tuple[tuple[int, JournalRecord], ...]:
+        """Page in append order without scanning beyond the requested page."""
+        from itertools import islice
+
+        with self._lock:
+            return tuple(
+                islice(
+                    (
+                        (index, record)
+                        for index, record in enumerate(self._entries.values(), start=1)
+                        if index > after and record.principal_id == principal
+                    ),
+                    limit,
+                )
+            )
+
+    def ready(self) -> bool:
+        """Report availability of local storage."""
+        return True
 
     def records(self) -> tuple[JournalRecord, ...]:
         """Return an immutable snapshot for controlled inspection."""

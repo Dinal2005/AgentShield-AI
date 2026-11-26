@@ -32,3 +32,5 @@
 | D-028 | 26 November 2026 | Lease the current context through mandatory journalling and make local revocation terminal. | Keep the local decision and revision consistent without durable infrastructure. |
 | D-029 | 26 November 2026 | Use a locally provisioned hash-only bearer adapter and server-selected contextual policy. | Keep HTTP identity and operational permissions separate from proposal input. |
 | D-030 | 26 November 2026 | Decode bounded streams once and scope history to the authenticated principal. | Reject ambiguous JSON and prevent cross-principal record access. |
+| D-031 | 26 November 2026 | Use explicit PostgreSQL mode with Alembic migrations, a restricted runtime role and atomic journalling. | Preserve fail-closed service behaviour without replacing the verified in-memory testing mode. |
+| D-032 | 26 November 2026 | Use actor-filtered audit sequence keysets and retain process-local context lifecycle. | Preserve stable retrieval during inserts while deferring durable revocation and identity coordination. |

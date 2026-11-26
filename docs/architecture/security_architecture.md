@@ -28,3 +28,9 @@ Controlled local provisioning supplies separate SHA-256 references to high-entro
 Request streaming is bounded and raw JSON validation rejects duplicate members and non-finite numbers before the service sees a mapping. Protected retrieval is owner-scoped, and the auditor capability exposes only that principal's bounded audit pages. Cursors are bound to caller, route and filter through a process-local integrity key. Local startup disables access logs and proxy headers. Host restrictions and explicit loopback CORS allowlists are additional transport controls and supply no authentication.
 
 Production deployment still requires HTTPS, external identity management, credential rotation, request timeouts and rate limits, verified reverse proxy behaviour, durable audit and revocation, and distributed coordination. The local application has not been exposed publicly. See the [API specification](api_specification.md).
+
+## Phase 5B persistence boundary
+
+A separate schema owner provisions reviewed snapshots and a restricted local application role. The application can read the required rows and append journal entries. It cannot alter schema or update and delete journal records. Runtime passwords are not embedded in tracked files. Provisioning uses libpq to build a SCRAM verifier before issuing the administrative statement. Restrict database and verifier log access. Repository errors suppress driver diagnostics at the service boundary.
+
+The database enforces decision/audit pairing, outcome consistency and provenance references. It cannot independently establish the authority of provisioned context or authenticate an HTTP caller. SQL retrieval applies owner filtering through the repository, and the shared runtime role is not subject to per-principal database row-level security. The owner remains privileged and the journal is not cryptographically tamper-evident.

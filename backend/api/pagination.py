@@ -28,25 +28,34 @@ class Paginator:
     def _tag(self, binding: str, offset: str) -> str:
         return hmac.digest(self._key, f"{binding}/{offset}".encode(), "sha256").hex()
 
+    def decode(self, binding: str, cursor: str | None) -> int:
+        """Verify a cursor for the collection before querying it."""
+        if cursor is None:
+            return 0
+        match = re.fullmatch(r"([1-9][0-9]{0,18})\.([0-9a-f]{64})", cursor)
+        if match is None or not hmac.compare_digest(
+            self._tag(binding, match[1]), match[2]
+        ):
+            raise invalid_request()
+        offset = int(match[1])
+        if offset > 2**63 - 1:
+            raise invalid_request()
+        return offset
+
+    def encode(self, binding: str, position: int) -> str:
+        """Create a continuation token for an observed position."""
+        offset = str(position)
+        return f"{offset}.{self._tag(binding, offset)}"
+
     def page(
         self, items: tuple[Item, ...], binding: str, cursor: str | None, limit: int
     ) -> Page[Item]:
-        """Verify the cursor before reading a bounded slice."""
-        start = 0
-        if cursor is not None:
-            match = re.fullmatch(r"([1-9][0-9]{0,8})\.([0-9a-f]{64})", cursor)
-            if match is None or not hmac.compare_digest(
-                self._tag(binding, match[1]), match[2]
-            ):
-                raise invalid_request()
-            start = int(match[1])
-            if start > len(items):
-                raise invalid_request()
+        """Page over a bounded metadata catalogue."""
+        start = self.decode(binding, cursor)
+        if start > len(items):
+            raise invalid_request()
         end = start + limit
-        next_offset = str(end)
         return Page(
             items=items[start:end],
-            next_cursor=f"{next_offset}.{self._tag(binding, next_offset)}"
-            if end < len(items)
-            else None,
+            next_cursor=self.encode(binding, end) if end < len(items) else None,
         )

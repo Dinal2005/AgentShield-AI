@@ -1,7 +1,8 @@
 """Compose and protect the local FastAPI application."""
 
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
@@ -9,10 +10,13 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import Response
 
-from backend.api.composition import Runtime, compose_demo
+from backend.api.composition import Runtime, compose_demo, demo_catalogue
 from backend.api.errors import PublicError, error_response, register_errors
 from backend.api.routes import build_routes
 from backend.api.settings import ApiSettings
+from backend.database.catalogue import load_contexts
+from backend.database.config import DatabaseSettings
+from backend.database.journal import PostgresJournal
 
 _LOG = logging.getLogger("agentshield.api")
 
@@ -22,12 +26,37 @@ def create_app(
 ) -> FastAPI:
     """Build a local API with configured providers or isolated test dependencies."""
     settings = settings if settings is not None else ApiSettings()
-    runtime = runtime if runtime is not None else compose_demo(settings)
+    engine = None
+    if settings.storage == "postgres":
+        if runtime is not None:
+            raise ValueError("Explicit runtime injection requires memory mode.")
+        engine = DatabaseSettings().engine()
+        try:
+            _, version = demo_catalogue()
+            snapshots = load_contexts(engine, version)
+            runtime = compose_demo(
+                settings, journal=PostgresJournal(engine), snapshots=snapshots
+            )
+        except BaseException:
+            engine.dispose()
+            raise
+    elif runtime is None:
+        runtime = compose_demo(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if engine is not None:
+                engine.dispose()
+
     app = FastAPI(
         title=settings.name,
         version=settings.version,
         description="Local demonstration of contextual tool-action authorisation.",
         debug=False,
+        lifespan=lifespan,
         redirect_slashes=False,
         docs_url=None,
         redoc_url=None,

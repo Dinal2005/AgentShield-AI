@@ -91,29 +91,24 @@ sequenceDiagram
     participant API as FastAPI adapter
     participant Service as AuthorisationService
     participant Engine as Policy domain
-    participant Store as DecisionJournal and readers
+    participant Context as Local ContextProvider lease
+    participant Store as PostgreSQL journal
     Caller->>API: Submit proposal
-    API->>API: Authenticate and validate envelope
-    API->>Service: Authenticated command
-    Service->>Store: Resolve policy snapshot
-    Service->>Engine: Prepare proposal
-    opt Preparation returns a canonical proposal
-        Service->>Engine: Evaluate shared static gates
-        opt Context-aware request passes static gates
-            Service->>Store: Lookup bound context
-            Service->>Engine: Evaluate verified context gates
-        end
-    end
-    opt Evaluation yields a decision
-        Service->>Store: Commit decision and audit event
-    end
-    alt Journal commit succeeds
+    API->>API: Verify bearer and validate JSON
+    API->>Service: Authenticated proposal
+    Service->>Context: Obtain bound current snapshot
+    Service->>Engine: Evaluate shared baseline then context
+    Service->>Store: Begin and insert decision and audit
+    alt Transaction commits
+        Store-->>Service: Commit confirmed
         Service-->>API: DecisionResponse
         API-->>Caller: 200 ALLOW or DENY
-    else Validation or service error
+    else Persistence failure
+        Store-->>Service: Safe AuditError
         Service-->>API: Typed error
-        API-->>Caller: HTTP error
+        API-->>Caller: 503
     end
+    Service->>Context: Release local lease
 ```
 
 ## 6. Static policy activity
@@ -146,16 +141,18 @@ flowchart TD
 
 ## 8. Operational database relationships
 
+Phase 5B schema. Composite ownership and revision references are detailed in the [database design](database_design.md).
+
 ```mermaid
 erDiagram
     policy_definitions ||--o{ policy_versions : owns
     policy_versions ||--o{ policy_rules : contains
     tool_definitions ||--o{ policy_rules : scopes
-    trusted_task_contexts ||--o{ context_grants : contains
-    policy_versions ||--o{ authorisation_decisions : governs
-    trusted_task_contexts o|--o{ authorisation_decisions : informs
+    trusted_task_contexts ||--o{ context_grants : scopes_revision
+    policy_versions ||--o{ authorisation_decisions : pins_registry_digest
+    trusted_task_contexts o|--o{ authorisation_decisions : binds_owner_and_revision
     policy_rules o|--o{ authorisation_decisions : explains
-    authorisation_decisions ||--|| audit_events : journals
+    authorisation_decisions ||--|| audit_events : requires_event_at_commit
 ```
 
 ## 9. Data flow and trust boundaries
@@ -188,8 +185,9 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph Host[Local development host]
-        Browser[Optional browser dashboard] -->|Loopback HTTP| App[FastAPI process]
-        App -->|Local database connection| DB[PostgreSQL 16 Compose service]
+        Client[Local HTTP client] -->|Loopback HTTP| App[FastAPI process]
+        App -->|Restricted role on loopback 55432| DB[PostgreSQL 16 Compose service]
+        Owner[Alembic and local provisioning] -->|Schema owner| DB
         DB --> Volume[Persistent local volume]
         Archive[Ignored archive storage] -->|Read only| Runner[Separate offline Python process]
     end

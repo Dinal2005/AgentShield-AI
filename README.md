@@ -107,6 +107,31 @@ export AGENTSHIELD_OPENAPI_ENABLED=true
 
 The app loads optional settings from the ignored `.env`. `GET /health` and opt-in `GET /openapi.json` are available at `http://127.0.0.1:8000` by default. To authorise a fictional proposal, send the generated key in the Bearer header and use the OpenAPI request example. Stop the server with Ctrl+C and clear the shell variables after use. Provision a separate digest for the auditor capability if needed. Do not reuse these demonstration keys elsewhere.
 
+## Phase 5B local PostgreSQL mode
+
+The default memory mode remains isolated. To use PostgreSQL, put separately generated local owner and runtime passwords in an ignored `.env` or export them from a restricted local configuration file. See `.env.example`. With the project virtual environment active, run:
+
+```sh
+docker compose up -d --wait postgres
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m alembic current
+.venv/bin/python -m backend.database.provision
+```
+
+Then follow the bearer setup above and run `AGENTSHIELD_STORAGE=postgres .venv/bin/python -m backend.api`. For routine API launch, supply the runtime password and keep the owner credential in a separate administrative environment. Explicit PostgreSQL mode refuses startup with unusable configuration or missing snapshots. Stopping the API leaves the database and volume intact. Use `docker compose stop postgres` to stop the database while retaining the volume.
+
+Database tests require a separate Compose project. Prepare an ignored environment file with `AGENTSHIELD_DB_NAME=agentshield_test`, `AGENTSHIELD_DB_PORT=55433` and dedicated owner and runtime passwords. Start the test container from a fresh shell before exporting the file's values for pytest. Already exported environment variables can override Compose's env-file.
+
+```sh
+docker compose -p agentshield-test --env-file .env.postgres-test up -d --wait postgres
+set -a
+source .env.postgres-test
+set +a
+AGENTSHIELD_RUN_POSTGRES_TESTS=1 .venv/bin/python -m pytest -q
+```
+
+The integration fixture downgrades and rebuilds only `agentshield_test` on port 55433. Tests are skipped when the opt-in flag is absent. See the [database design](docs/architecture/database_design.md) for role separation, journal transactions and process-local lifecycle limits.
+
 ## Local development environment
 
 The reference setup was verified on Apple Silicon macOS using Homebrew Python 3.11.18 at `/opt/homebrew/bin/python3.11` and pip 26.2.2 inside `.venv`. To reproduce it on the verified platform, run these commands from the repository root with a verified Python 3.11 interpreter on your PATH.
@@ -123,7 +148,7 @@ The VS Code workspace settings use `.venv` with the Python and Ruff extensions. 
 
 Run `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `.venv/bin/python -m pytest` during development. Once Python sources and tests exist, run `.venv/bin/python -m mypy backend tests` and use `.venv/bin/python -m pytest --cov --cov-report=term-missing` for branch coverage of `backend`. The Phase 5A suite passed 281 synthetic software tests, including the 228 existing cases. See the [development log](docs/development/development_log.md) for software coverage and limitations.
 
-Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. PostgreSQL 16 configuration is planned for the database architecture phase.
+Docker CLI and daemon 29.8.0 and Docker Compose v5.5.1 were verified. Phase 5B verified the local PostgreSQL 16 service.
 
 ## Primary reference
 
