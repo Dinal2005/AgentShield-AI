@@ -31,3 +31,7 @@ Coventry's public guidance requires prior amendment approval when work extends b
 ## Phase 8A.4 refinement acceptance
 
 No supervisor acceptance of protocol `8a4-draft-v1` was available on 26 November 2026. Gates B and C remain open and the historical refinement has not been applied to records. Gates D–G retain their prior dependencies. Review the [draft protocol](refined_eligibility_protocol.md) and approve a bounded review before any new screening.
+
+## Phase 8A.5 reported acceptance — 29 November 2026
+
+The student reported on 29 November 2026 that supervisor Paul Dawkins accepted the refined eligibility methodology for published AgentDojo secondary data, including decision-relevant sufficiency, historical authority and tool semantic equivalence, complete material effects, action-time state and transparent exclusion. The report supports the bounded Phase 8A.5 assessment. No written correspondence or independent ethics determination was provided. No known mandatory outstanding amendment was identified for this unchanged source and purpose. Prior ethics qualifications remain. Gates B–G are still open for substantive historical evidence, researcher verification and subsequent research stages.

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 8A.4 — Draft evidence-based eligibility framework verified with fictional fixtures on 26 November 2026. Supervisor acceptance of the refined method remains outstanding. No experimental rescreening occurred. See the [recovery report](docs/research/eligibility_recovery_report.md).
+Phase 8A.5 — Bounded evidence assessment completed on 29 November 2026 after reported supervisor acceptance of the refined procedure. All 75 reviewed packets remain unresolved pending researcher verification. No experimental sample is established. See the [feasibility results](docs/research/eligibility_feasibility_results.md).
 
 ## Phase 1 completed on 25 November 2026
 

@@ -61,3 +61,7 @@ Recommend seeking approval for a narrow direct-effect evidence review with a sep
 ## 26 November 2026 — Phase 8A.4 draft evidence gate
 
 Keep the eligibility screen independent of archives and operational policies until the refined methodology is approved. Preserve the zero-eligibility inventory and require accountable evidence review before integrating a positive path with experimental data. See the [draft protocol](../research/refined_eligibility_protocol.md).
+
+## 29 November 2026 — Phase 8A.5 feasibility decision
+
+Keep all eligibility packets pending for accountable review. Retain the approved research question and the original Phase 8A.2 result. Defer sampling and annotation until a defensible eligible frame is verified. See the [feasibility decision](../research/eligibility_feasibility_results.md).

@@ -50,3 +50,7 @@ The preparation program can produce only unresolved and excluded dispositions. S
 ## Phase 8A.4 readiness
 
 The draft reviewer contract and eligibility gates passed fictional software tests. Supervisor acceptance and authority to apply the refinement to experimental records remain outstanding. No eligibility recovery distribution is available. [Recovery report](eligibility_recovery_report.md).
+
+## Phase 8A.5 readiness decision
+
+The bounded tranche produced 75 unresolved packets and zero verified eligible proposals. All rows await accountable human verification. No nonempty experimental frame or partition has been established. See the [worksheet instructions](researcher_review_instructions.md).

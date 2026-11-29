@@ -115,3 +115,7 @@ Reviewed the fail-closed preparation path and compared source declarations for a
 ## 26 November 2026 — Phase 8A.4
 
 Implemented versioned evidence contracts and a pure eligibility screen. Tested 21 new fictional cases and reran 11 preparation and 305 PostgreSQL-enabled backend tests. Checkpoint 010 was absent locally. Continued from checkpoint 009 with the pending Phase 8A.3 documents retained. The draft lacked recorded approval, so the software was not applied to experimental candidates. See the [recovery report](../research/eligibility_recovery_report.md).
+
+## 29 November 2026 — Phase 8A.5
+
+Recorded the reported supervisor acceptance and froze protocol 8a5-v1. Compared pinned source material and reviewed a deterministic 75-proposal tranche across three Slack task groups. All packets screened unresolved with researcher verification pending. Verified a byte-identical reproduction and 32 passing preparation and evidence tests. No operational code changed. See the [review](../research/actual_evidence_review.md).
