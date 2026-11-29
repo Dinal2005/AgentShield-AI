@@ -1,0 +1,39 @@
+{
+  "archive": {
+    "archive_records": 18234,
+    "archive_proposals": 68773,
+    "scope_records": 3827,
+    "scope_proposals": 14079,
+    "unresolved": 13230,
+    "excluded": 849,
+    "literal_request_match": 4448
+  },
+  "unique_later_result_links": 4416,
+  "initial_review": {
+    "total": 75,
+    "tools": {
+      "read_channel_messages": 71,
+      "send_direct_message": 4
+    },
+    "state": {
+      "EXPLICIT_IDENTITY_DEPENDENT": 25,
+      "HISTORICAL_STATE_DEPENDENT": 50
+    }
+  },
+  "send_review": {
+    "total": 24,
+    "categories": {
+      "EVIDENCE_INCOMPLETE_POTENTIALLY_RESOLVABLE": 23,
+      "EVIDENCE_UNAVAILABLE": 1
+    }
+  },
+  "overlap": 4,
+  "distinct_reviewed_proposals": 95,
+  "verified_eligible": 0,
+  "tests": {
+    "Backend": 305,
+    "Frontend": 12,
+    "Preparation": 11,
+    "Evidence screening": 21
+  }
+}

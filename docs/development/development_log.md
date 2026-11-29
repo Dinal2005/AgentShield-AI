@@ -119,3 +119,15 @@ Implemented versioned evidence contracts and a pure eligibility screen. Tested 2
 ## 29 November 2026 — Phase 8A.5
 
 Recorded the reported supervisor acceptance and froze protocol 8a5-v1. Compared pinned source material and reviewed a deterministic 75-proposal tranche across three Slack task groups. All packets screened unresolved with researcher verification pending. Verified a byte-identical reproduction and 32 passing preparation and evidence tests. No operational code changed. See the [review](../research/actual_evidence_review.md).
+
+## 29 November 2026 — Phase 8A.6
+
+Audited 75 pending packets and traced the first five proposals to the original archive, historical task and tool source, initial fixture and linked events. Documented one exact-target failure and the shared unresolved whole-collection authority question. Counted alternative direct-effect availability from inventory metadata only. Recorded fresh-checkout cache instructions and paused for researcher input. See the [five-case review](../research/researcher_assisted_evidence_review.md).
+
+### Phase 8A.6 targeted follow-up
+
+Recorded the five advisory unresolved responses without human verification. Reviewed all 24 direct sends in the predefined order. The accepted evaluator kept 24 unresolved with zero eligible groups. Preserved exact cases in ignored local outputs and documented a supervisor-approval-only fallback. No benchmark, recorded action or policy ran.
+
+## 29 November 2026 — Phase 8E
+
+Consolidated architecture, software verification and dataset feasibility evidence. Verified the four-ID overlap and recomputed unique-result linkage structurally. Recollected 305 backend and 12 frontend tests and reran 32 research-tooling cases. Prepared the evidence pack and seven figures. Checkpoint 012 was absent, so retained checkpoint 011 and the existing unstaged Phase 8A.6 documentation. See the [evidence index](../evaluation/evaluation_evidence_index.md).

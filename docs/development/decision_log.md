@@ -65,3 +65,7 @@ Keep the eligibility screen independent of archives and operational policies unt
 ## 29 November 2026 — Phase 8A.5 feasibility decision
 
 Keep all eligibility packets pending for accountable review. Retain the approved research question and the original Phase 8A.2 result. Defer sampling and annotation until a defensible eligible frame is verified. See the [feasibility decision](../research/eligibility_feasibility_results.md).
+
+## 29 November 2026 — Phase 8E
+
+Pause further eligibility recovery unless genuinely new evidence warrants review. Prepare a provisional feasibility-focused academic evaluation. Preserve the original title, comparative question and approval record until the supervisor accepts any revision. See the [evidence pack](../research/dissertation_evidence_pack.md).

@@ -175,6 +175,10 @@ The Phase 8A.4 draft eligibility framework has been tested using fictional softw
 
 Phase 8A.5 assessed a bounded tranche under the student-reported accepted procedure. All 75 evidence packets await accountable verification, and no proposals are preliminarily eligible. See the [feasibility results](docs/research/eligibility_feasibility_results.md).
 
+## Academic evaluation evidence
+
+Phase 8E consolidates the tested gateway and published-data feasibility evidence for review. The alternative scope is provisional. See the [evidence index](docs/evaluation/evaluation_evidence_index.md), [dissertation evidence pack](docs/research/dissertation_evidence_pack.md) and [figure catalogue](docs/evaluation/figure_catalogue.md).
+
 ## Primary reference
 
 Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer, M., and Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents*. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track. [NeurIPS proceedings](https://proceedings.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html).

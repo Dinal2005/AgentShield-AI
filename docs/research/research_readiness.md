@@ -54,3 +54,7 @@ The draft reviewer contract and eligibility gates passed fictional software test
 ## Phase 8A.5 readiness decision
 
 The bounded tranche produced 75 unresolved packets and zero verified eligible proposals. All rows await accountable human verification. No nonempty experimental frame or partition has been established. See the [worksheet instructions](researcher_review_instructions.md).
+
+## Phase 8E academic evidence
+
+The student authorised a provisional feasibility-focused consolidation. No supervisor approval of a revised title or research question was supplied. The bounded evidence reviews cover 95 distinct proposals after four overlapping IDs were removed, with zero verified eligible. Recovery is paused pending genuinely new evidence. Gates B–G remain open. See the [dissertation evidence pack](dissertation_evidence_pack.md).
