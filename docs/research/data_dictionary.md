@@ -40,3 +40,7 @@ Stable action references, reviewed scope constraints, normalised resource and de
 `case_id` hashes the archive digest, source-relative path and zero-based message and call ordinals. `source_sha256` hashes the original member bytes. The inventory retains the suite, pipeline, user task, original request, tool name and argument object. Missing tool call IDs, injection IDs and attack types are written as null. The initial source task key hashes the suite and task ID and is provisional pending historical group review.
 
 The historical task evidence contains candidate source aliases and literal matches. Historical tool evidence contains registry membership, argument-key consistency and a diagnostic screen. State evidence remains unverified. The primary eligibility code and disposition support flow reconciliation. No reference labels, predictions or outcome fields are exported. See the [preparation report](dataset_preparation.md).
+
+## Phase 8A.4 draft evidence schema
+
+Schema `1` stores case/review identifiers, reviewer status and rationale, evidence IDs, source provenance and SHA-256, source location and historical revision. Claims record status, source pointers and rationale. Separate fields cover linkage, authority, effects, representation, state classification and material uncertainties. A screening result records the draft protocol version, references, disposition, rationale and limitations. Reference labels, benchmark outcomes and predictions are outside the schema. See the [review guide](evidence_review_guide.md).

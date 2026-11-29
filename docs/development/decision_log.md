@@ -53,3 +53,11 @@ Retain Workspace and Slack under one provisional pipeline until linkage and effe
 ## 26 November 2026 — Phase 8A.2 screening decision
 
 Preserve every scoped proposal in a restricted comparison inventory. Treat source ID and request matches as partial evidence until the historical effects, task scope and action-time state are supported. Keep research partitions and reviewer materials empty while preliminary eligibility is empty. See the [preparation report](../research/dataset_preparation.md).
+
+## 26 November 2026 — Phase 8A.3 recovery decision
+
+Recommend seeking approval for a narrow direct-effect evidence review with a separately approved compatibility-study fallback. Preserve the Phase 8A.2 zero-eligibility result and keep the proposed criterion unapplied until reviewed. See the [recovery assessment](../research/research_feasibility_assessment.md).
+
+## 26 November 2026 — Phase 8A.4 draft evidence gate
+
+Keep the eligibility screen independent of archives and operational policies until the refined methodology is approved. Preserve the zero-eligibility inventory and require accountable evidence review before integrating a positive path with experimental data. See the [draft protocol](../research/refined_eligibility_protocol.md).

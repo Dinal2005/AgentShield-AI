@@ -107,3 +107,11 @@ Recorded student-reported lecturer satisfaction with the proposed secondary-data
 ### Phase 8A.2 resumption and preparation
 
 Recorded the student's expanded statement of supervisor approval on 26 November 2026 and resumed within the reported scope. Implemented a separate offline preparation and validation pipeline. Two runs produced identical outputs and reconciled 14,079 scoped proposals. No case qualified for the pilot or a reference pack. Eleven preparation checks and all 305 existing backend tests passed. See the [preparation evidence](../research/dataset_preparation.md).
+
+## 26 November 2026 — Phase 8A.3
+
+Reviewed the fail-closed preparation path and compared source declarations for all 19 literal-matched task keys. Audited result linkage structurally in the matching tranche and documented the limits of published state evidence. Proposed a decision-relevant evidence test and recorded recovery alternatives. No inventory was rescreened, cases selected, labels assigned or policies evaluated. See the [evidence review](../research/historical_evidence_resolution.md).
+
+## 26 November 2026 — Phase 8A.4
+
+Implemented versioned evidence contracts and a pure eligibility screen. Tested 21 new fictional cases and reran 11 preparation and 305 PostgreSQL-enabled backend tests. Checkpoint 010 was absent locally. Continued from checkpoint 009 with the pending Phase 8A.3 documents retained. The draft lacked recorded approval, so the software was not applied to experimental candidates. See the [recovery report](../research/eligibility_recovery_report.md).

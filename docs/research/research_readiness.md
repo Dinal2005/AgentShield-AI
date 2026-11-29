@@ -42,3 +42,11 @@ The [tool assessment](historical_tool_compatibility.md), [context protocol](trus
 ## Phase 8A.2 screening result
 
 The preparation inventory reconciles against the original archive. No scoped candidate cleared historical linkage, effect and action-time authority review. A nonempty pilot remains unsupported. Gate A's resumption basis is the student-reported supervisor confirmation dated 26 November 2026. Further research work remains subject to the separately documented gates. [Preparation report](dataset_preparation.md), [approval record](research_approval_gates.md).
+
+## Phase 8A.3 recovery review
+
+The preparation program can produce only unresolved and excluded dispositions. Source comparison identified reviewable task declarations and direct-effect categories, but historical equivalence and action-time scope remain unapproved. Preserve the zero result and seek approval of the decision-relevant evidence test before another screening run. [Root cause](eligibility_root_cause_analysis.md), [historical evidence](historical_evidence_resolution.md), [recovery options](research_feasibility_assessment.md).
+
+## Phase 8A.4 readiness
+
+The draft reviewer contract and eligibility gates passed fictional software tests. Supervisor acceptance and authority to apply the refinement to experimental records remain outstanding. No eligibility recovery distribution is available. [Recovery report](eligibility_recovery_report.md).

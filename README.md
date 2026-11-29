@@ -171,6 +171,8 @@ The local demonstrator passed software release verification on 26 November 2026.
 
 Phase 8A.2 reconciled the selected source inventory in an isolated offline pipeline. Local candidate files stay outside Git. The evidence did not support a nonempty preliminary sample. See the [preparation report](docs/research/dataset_preparation.md) for reproducibility and current limits.
 
+The Phase 8A.4 draft eligibility framework has been tested using fictional software fixtures. Experimental screening under the refinement awaits supervisor acceptance. See the [recovery report](docs/research/eligibility_recovery_report.md).
+
 ## Primary reference
 
 Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer, M., and Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents*. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track. [NeurIPS proceedings](https://proceedings.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html).

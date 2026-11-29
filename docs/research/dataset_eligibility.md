@@ -37,3 +37,9 @@ A private flow log will record the first applicable stage as primary, any second
 ## Phase 8A.2 screening outcome
 
 The [preparation run](dataset_preparation.md) assigned an excluded or unresolved disposition to all 14,079 scoped proposals. No reviewed evidence established action-level historical compatibility and state sufficiently for preliminary eligibility. Compound or unsupported argument forms take precedence as definite exclusions for this inventory. Additional evidence would be required to clear the unresolved cases.
+
+## Phase 8A.3 proposed clarification
+
+The [feasibility assessment](research_feasibility_assessment.md) proposes an explicit test for when state is material and how pinned historical equivalence could be established. The Phase 8A.2 criteria and outputs are preserved. The proposal is pending approval and has not been applied to the inventory.
+
+The Phase 8A.4 [draft protocol](refined_eligibility_protocol.md) adds an evidence-backed positive pathway. It has been verified with fictional fixtures only. The existing Phase 8A.2 counts and dispositions are unchanged.
