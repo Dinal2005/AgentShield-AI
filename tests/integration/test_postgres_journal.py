@@ -318,7 +318,9 @@ async def test_commit_failure_returns_503_and_preserves_atomicity(
     enterprise: bool,
 ) -> None:
     settings, operator, _ = _api_settings()
-    settings = settings.model_copy(update={"enterprise_enabled": enterprise})
+    settings = settings.model_copy(
+        update={"enterprise_enabled": enterprise, "demo_simulation_enabled": enterprise}
+    )
     with database.owner.begin() as connection:
         before = _counts(connection)
         connection.execute(
@@ -357,6 +359,7 @@ async def test_commit_failure_returns_503_and_preserves_atomicity(
             assert (
                 "Fictional internal commit error" not in result.text
                 and "outcome" not in result.json()
+                and "execution_status" not in result.json()
             )
         with database.owner.connect() as connection:
             assert _counts(connection) == before
@@ -481,7 +484,11 @@ async def test_enterprise_postgres_catalogue_persistence_and_isolation(
 ) -> None:
     settings, operator, auditor = _api_settings()
     settings = settings.model_copy(
-        update={"enterprise_enabled": True, "demo_comparison_enabled": True}
+        update={
+            "enterprise_enabled": True,
+            "demo_comparison_enabled": True,
+            "demo_simulation_enabled": True,
+        }
     )
     _, static, contextual = enterprise_catalogue()
     with database.owner.connect() as connection:
@@ -521,6 +528,13 @@ async def test_enterprise_postgres_catalogue_persistence_and_isolation(
             assert result.json()["reason_code"] == reason
             assert result.json()["policy_version"] == str(contextual.version_id)
             assert result.json()["policy_version"] != str(static.version_id)
+            expected_status = (
+                "simulated" if preset == "legitimate_preset" else "not_attempted"
+            )
+            assert result.json()["execution_status"] == expected_status
+            assert (result.json()["execution_receipt"] is not None) == (
+                expected_status == "simulated"
+            )
             decision_ids.add(result.json()["decision_id"])
         foreign = await client.post(
             "/api/v1/authorisations",

@@ -1,0 +1,17 @@
+{
+  "revision": "c807b0b7ed3c9bb7ae7280ea250c31b21f198965",
+  "phase": "Phase 10D working tree",
+  "baseline": "v1.0.0-software-baseline",
+  "backend": 349,
+  "postgres": 22,
+  "preparation": 11,
+  "evidenceScreening": 21,
+  "browser": 15,
+  "statementCoverage": 97.27,
+  "branchCoverage": 92.06,
+  "requirements": {
+    "verified": 16,
+    "partial": 2,
+    "pending": 2
+  }
+}

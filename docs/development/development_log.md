@@ -139,3 +139,7 @@ Recorded the student's confirmation that the previous Amber restriction was remo
 ## 2 December 2026 — Phase 10C
 
 Added an enterprise playground, inert recipient-substitution walkthrough and separately flagged auditor-only comparison. Verified 367 Python tests against isolated PostgreSQL and 14 browser regressions. Used an isolated memory-backed runtime to inspect the real API in Chrome at desktop, tablet and mobile widths. The released baseline tag, legacy database and research outputs were preserved. See the [Phase 10C security evidence](../evaluation/security_verification.md#phase-10c-enterprise-comparison).
+
+## 2 December 2026 — Phase 10D
+
+Added the opt-in fictional post-journal simulation, separate receipt states and an aggregate research and software evidence dashboard. Verified 381 Python tests and 15 browser regressions. Exercised isolated PostgreSQL and the live memory-backed demonstration. Verified destination and conditions with a controlled sharing test fixture. Explicit resource sensitivity remains a proposal gap. See the [Phase 10D verification evidence](../evaluation/security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard).

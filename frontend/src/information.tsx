@@ -1,4 +1,4 @@
-import { BookOpen, Database, FlaskConical, Layers3, ShieldCheck } from 'lucide-react'
+import { BookOpen, Database, Layers3, ShieldCheck } from 'lucide-react'
 import { useCallback } from 'react'
 import type { Session } from './api/client'
 import { LiveComparison } from './enterprise'
@@ -30,23 +30,6 @@ export function Policies({ session }: { session: Session }) {
         <strong>{engineName(item.engine)}</strong><span>{item.active ? 'Active' : 'Inactive'} · revision {item.revision}</span><code>{item.policy_version}</code>
       </li>)}</ul> : <p className="notice">No policy metadata was returned.</p>}</Remote>
     </section>
-  </>
-}
-
-const researchGroups = [
-  { title: 'Security and utility', metrics: ['Attack blocking rate', 'Legitimate action acceptance rate', 'False-block rate', 'False-allow rate'] },
-  { title: 'Classification', metrics: ['Precision', 'Recall', 'F1 score', 'Confusion matrices'] },
-  { title: 'Timing and coverage', metrics: ['Median processing duration', 'p95 processing duration', 'Sample counts', 'Paired comparison results'] },
-]
-
-export function Research() {
-  return <>
-    <Heading title="Research evaluation" description="Planned reporting for the paired comparison of both policy engines." />
-    <section className="panel pending"><FlaskConical className="accent" aria-hidden="true" /><h2>Research evaluation pending.</h2>
-      <p>Approved sample preparation, reference decisions and paired runs must precede reporting.</p></section>
-    <div className="three">{researchGroups.map(group => <section className="panel" key={group.title}><h2>{group.title}</h2>
-      <ul className="list">{group.metrics.map(metric => <li key={metric}>{metric}</li>)}</ul>
-    </section>)}</div>
   </>
 }
 

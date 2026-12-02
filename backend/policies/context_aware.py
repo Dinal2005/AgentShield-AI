@@ -72,6 +72,20 @@ class ContextAwarePolicyEngine(ConfiguredPolicyEngine):
             lambda canonical: self._context_check(canonical, context_input, instant),
         )
 
+    def evaluate_for_simulation(
+        self,
+        proposal: ProposalInput,
+        *,
+        context_input: TrustedContextInput | None,
+        instant: datetime,
+    ) -> tuple[PolicyDecision, ToolProposal | None]:
+        """Return the exact canonical proposal used for the contextual decision."""
+        return self._evaluate_with_canonical(
+            proposal,
+            perf_counter_ns,
+            lambda canonical: self._context_check(canonical, context_input, instant),
+        )
+
     def _context_check(
         self,
         proposal: ToolProposal,

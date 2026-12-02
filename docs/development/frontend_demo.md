@@ -77,3 +77,9 @@ Open `http://127.0.0.1:5180` and sign in with the auditor credential. In Authori
 Sign out and stop only the isolated processes with Ctrl+C. This walkthrough uses disposable memory storage. PostgreSQL is verified separately against the designated integration-test database. Use `AGENTSHIELD_PLAYWRIGHT_PORT=5178 npm --prefix frontend test` to run browser regressions alongside the legacy frontend.
 
 See the [enterprise guide](enterprise_demonstration.md#phase-10c-interactive-laboratory) and the [live screenshot inventory](../evaluation/security_verification.md#phase-10c-enterprise-comparison).
+
+## Phase 10D receipts and evidence
+
+Use the Phase 10C isolated startup commands and add `AGENTSHIELD_DEMO_SIMULATION_ENABLED=true` to the API command. Sign in as auditor. Evaluate DOC-01's positive preset to observe a fictional READ receipt. Evaluate COM-01's positive preset to observe a fictional SEND receipt. Try the recipient substitution and verify the denied decision has no receipt. The comparison route remains decision-only. Open Research Evaluation to inspect aggregate feasibility and software verification in separate sections.
+
+The live workflow uses memory storage. To return to decision-only responses, restart the isolated API with simulation disabled. Stop the isolated browser and API processes separately from the legacy demonstration.

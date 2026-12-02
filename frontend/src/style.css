@@ -183,3 +183,8 @@ pre { border-radius: 9px; background: #0a1323; border: 1px solid var(--border); 
 
 details.panel > summary { cursor: pointer; font-weight: 650; }
 details.panel > p, details.panel > button { margin-top: 10px; }
+
+.evidence-split { margin-top: 16px; }
+.evidence-count { display: contents; }
+.evidence-bar { display: flex; overflow: hidden; height: 10px; margin: 16px 0; border-radius: 5px; background: #627594; }
+.evidence-bar > span { background: var(--blue); }

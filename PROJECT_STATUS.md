@@ -4,6 +4,10 @@
 
 Phase 8E — Provisional evaluation evidence consolidated on 29 November 2026. The current approved title and research question remain in force. Eligibility recovery is paused unless new evidence becomes available. See the [evaluation evidence index](docs/evaluation/evaluation_evidence_index.md).
 
+## Phase 10D — Fictional execution and research evidence dashboard
+
+The enterprise demonstration can issue inert simulated receipts following an acknowledged contextual ALLOW. The research page presents versioned aggregate feasibility and independent software verification evidence. Explicit resource sensitivity and comparative AgentDojo effectiveness remain open. See the [Phase 10D verification evidence](docs/evaluation/security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard).
+
 ## Phase 10C — Enterprise security laboratory
 
 The enterprise playground and auditor-only comparison display actual results for fictional proposals. Verification used isolated PostgreSQL and an isolated local Chrome walkthrough. AgentDojo effectiveness remains unverified. See the [Phase 10C verification evidence](docs/evaluation/security_verification.md#phase-10c-enterprise-comparison).

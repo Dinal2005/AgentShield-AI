@@ -112,8 +112,31 @@ function Editor({ scenario, session, record }: {
       </section>
       <section className="panel"><h2>JSON request</h2><pre>{JSON.stringify(proposal, null, 2)}</pre></section>
     </div>
-    {operation.result && <div aria-live="polite"><DecisionResult decision={operation.result} /></div>}
+    {operation.result && <div aria-live="polite">
+      <DecisionResult decision={operation.result} />
+      <ExecutionResult decision={operation.result} />
+    </div>}
   </>
+}
+
+function ExecutionResult({ decision }: { decision: Decision }) {
+  if (decision.execution_status === undefined) return null
+  const text = {
+    not_attempted: 'No simulated execution occurred.',
+    simulated: 'The gateway issued a fictional execution receipt.',
+    failed: 'Simulation failed after the recorded authorisation.',
+  }[decision.execution_status]
+  return <section className="panel" aria-label="Simulated execution">
+    <h2>Simulated execution</h2>
+    <p>{text}</p>
+    <dl className="details">
+      <dt>Decision and audit</dt><dd>Recorded by the configured journal.</dd>
+      {decision.execution_receipt && <>
+        <dt>Fictional operation</dt><dd>{decision.execution_receipt.operation}</dd>
+        <dt>Receipt ID</dt><dd><code>{decision.execution_receipt.receipt_id}</code></dd>
+      </>}
+    </dl>
+  </section>
 }
 
 export function EnterprisePlayground({ session, tools, record }: {

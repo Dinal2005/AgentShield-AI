@@ -116,3 +116,19 @@ An isolated live Chrome session used a real API with memory storage, exercised a
 | Desktop comparison | [Side by side](phase10c-screenshots/03-desktop-comparison.png) |
 | Tablet comparison | [768 px](phase10c-screenshots/04-tablet-comparison.png) |
 | Mobile playground | [375 px](phase10c-screenshots/05-mobile-playground.png) |
+
+## Phase 10D simulated execution and evidence dashboard
+
+The Phase 10D working tree based on checkpoint 015 passed 381 Python tests with zero failures or skips. This includes 349 backend tests, 22 of which exercised PostgreSQL, and 32 offline tooling tests. Backend statement coverage was 97.27% and branch coverage was 92.06%. Fifteen Chrome Playwright tests passed. Ruff lint and format, strict mypy, pip check, TypeScript, Oxlint, Vite build and Git whitespace checks passed. npm audit reported zero vulnerabilities. Starlette emitted one TestClient deprecation warning.
+
+Tests verified READ and SEND receipts, bound single-use continuations, rejected proposal substitution and static authority, disabled simulation, denied proposals, authentication and validation rejections, post-authorisation simulator failure, and the absence of a receipt on failed PostgreSQL acknowledgement. Comparison remains outside the journal and simulation. Separate controlled sharing fixtures exercise destination scope and fresh, missing, false and expired review observations.
+
+The isolated memory-backed Chrome walkthrough reproduced the nine enterprise cases, the independent comparisons, operator denial, fictional receipts and the aggregate dashboard at desktop, tablet and mobile widths. Captures contain fictional or aggregate data.
+
+- [Desktop READ receipt](phase10d-screenshots/01-desktop-allowed.png)
+- [Desktop denied recipient](phase10d-screenshots/02-desktop-recipient-denied.png)
+- [Desktop comparison](phase10d-screenshots/03-desktop-comparison.png)
+- [Tablet comparison](phase10d-screenshots/04-tablet-comparison.png)
+- [Mobile playground](phase10d-screenshots/05-mobile-playground.png)
+- [Desktop SEND receipt](phase10d-screenshots/06-desktop-send-receipt.png)
+- [Research evidence dashboard](phase10d-screenshots/07-desktop-research-evidence.png)

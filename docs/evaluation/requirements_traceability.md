@@ -26,3 +26,18 @@ Scope is the frozen local demonstrator and current research prerequisites. Retai
 | NFR-008 | Keep deployment on a single local application and database. | Loopback FastAPI, Vite and Compose PostgreSQL | Software test and evidence review | Live system startup and shutdown | Verified local browser, API and PostgreSQL topology. | VERIFIED | None for the documented single-host topology. |
 
 **Totals:** 16 VERIFIED, 2 PARTIALLY_VERIFIED, 2 NOT_VERIFIED and 0 NOT_APPLICABLE. FR-010 and NFR-006 retain their research gates. No efficacy requirement was verified.
+
+## Phase 10D reassessment
+
+The table preserves the frozen assessment and its original acceptance criteria. The following evidence extends the local demonstrator:
+
+| Requirement | Phase 10D evidence | Status |
+| --- | --- | --- |
+| FR-004, FR-006 | Controlled synthetic sharing tests verified an approved destination and denied an unapproved destination or missing, false or expired review evidence. | VERIFIED for declared fictional effects. Live enterprise sharing and facts provisioning remain outside the current catalogue. |
+| FR-005 | Existing resource identity scope remains enforced. Explicit sensitivity is an open proposal gap beyond the current resource-scope criterion. | VERIFIED for exact resource scope. |
+| FR-007, FR-012 | Authorisation remains explainable. The optional post-journal continuation issues only inert receipts and has no public execution route or external adapter. | VERIFIED within the local demonstration scope. |
+| FR-008, NFR-005 | PostgreSQL tests cover acknowledged writes, paired audit persistence and withholding simulation on failed acknowledgement. | VERIFIED for the local transaction contract. |
+| FR-011 | Browser verification distinguishes receipts, decisions and aggregate research evidence. | VERIFIED. |
+| FR-010, NFR-006 | Fictional comparisons and measured demonstration durations supply software evidence only. No eligible paired AgentDojo run or controlled timing evaluation exists. | NOT_VERIFIED. |
+
+Totals remain 16 verified, two partially verified and two not verified.

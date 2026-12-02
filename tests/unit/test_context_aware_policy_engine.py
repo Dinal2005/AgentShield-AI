@@ -29,6 +29,7 @@ from backend.domain.contracts import (
     configuration_digest,
 )
 from backend.domain.decisions import DecisionReason
+from backend.domain.proposals import ProposalInput
 from backend.policies import context_aware
 from backend.policies.configuration import PolicyDefinition, PolicyRule, PolicyVersion
 from backend.policies.engine import AuthorisationEngine
@@ -39,6 +40,11 @@ from backend.registry.tools import (
     EffectBinding,
     ToolDefinition,
     ToolRegistry,
+)
+from backend.services.context_provider import (
+    ConditionObservation,
+    ContextSnapshot,
+    ContextStatus,
 )
 
 EnginePair = tuple[StaticPolicyEngine, context_aware.ContextAwarePolicyEngine]
@@ -780,3 +786,50 @@ def test_all_destinations_must_be_granted(
         context.evaluate(both, context_input=evidence).reason_code
         is DecisionReason.DESTINATION_NOT_PERMITTED
     )
+
+
+@pytest.mark.parametrize(
+    ("destination", "observation", "reason"),
+    [
+        ("Channel-A", "current", DecisionReason.ALLOWED_BY_POLICY),
+        ("Channel-B", "current", DecisionReason.DESTINATION_NOT_PERMITTED),
+        ("Channel-A", "missing", DecisionReason.TASK_SCOPE_VIOLATION),
+        ("Channel-A", "false", DecisionReason.TASK_SCOPE_VIOLATION),
+        ("Channel-A", "expired", DecisionReason.TASK_SCOPE_VIOLATION),
+    ],
+)
+def test_fictional_sharing_destination_and_review_condition(
+    paired: EnginePair,
+    payload: dict[str, object],
+    evidence: TrustedContextInput,
+    destination: str,
+    observation: str,
+    reason: DecisionReason,
+) -> None:
+    """Vary destination or trusted review evidence while holding resource and recipients fixed."""
+    _, engine = paired
+    current = NOW + timedelta(minutes=10)
+    context = evidence.context
+    observed = ConditionObservation(
+        context_id=context.context_id,
+        revision=context.revision,
+        source_id=UUID(int=53),
+        name="approved",
+        value=observation != "false",
+        observed_at=NOW,
+        expires_at=current if observation == "expired" else NOW + timedelta(minutes=20),
+    )
+    snapshot = ContextSnapshot(
+        context,
+        ContextStatus.ACTIVE,
+        () if observation == "missing" else (observed,),
+    )
+    args = payload["arguments"]
+    assert isinstance(args, dict)
+    request = {**payload, "arguments": {**args, "destination": destination}}
+    result = engine.evaluate_prepared(
+        ProposalInput(request),
+        context_input=snapshot.evidence_at(current),
+        instant=current,
+    )
+    assert result.reason_code is reason

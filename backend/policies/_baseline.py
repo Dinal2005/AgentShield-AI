@@ -72,6 +72,17 @@ class ConfiguredPolicyEngine:
         context_check: Callable[[ToolProposal], tuple[DecisionReason, UUID | None]]
         | None = None,
     ) -> PolicyDecision:
+        """Evaluate a proposal, discarding the internal canonical value."""
+        decision, _ = self._evaluate_with_canonical(payload, clock, context_check)
+        return decision
+
+    def _evaluate_with_canonical(
+        self,
+        payload: dict[str, object] | ProposalInput,
+        clock: Callable[[], int],
+        context_check: Callable[[ToolProposal], tuple[DecisionReason, UUID | None]]
+        | None = None,
+    ) -> tuple[PolicyDecision, ToolProposal | None]:
         """Measure preparation and permission checks, then construct a decision.
 
         Envelope and argument errors propagate. The only converted exception is
@@ -83,8 +94,9 @@ class ConfiguredPolicyEngine:
             payload if isinstance(payload, ProposalInput) else ProposalInput(payload)
         )
         try:
-            proposal = self._registry.canonicalise(proposal_input)
+            canonical = self._registry.canonicalise(proposal_input)
         except UnsupportedToolError:
+            proposal = None
             reason, rule_id = DecisionReason.UNSUPPORTED_TOOL, None
             duration_us = (clock() - started) // 1_000
             digest = configuration_digest(
@@ -98,15 +110,16 @@ class ConfiguredPolicyEngine:
                 }
             )
         else:
-            reason, rule_id = self._permission(proposal)
+            reason, rule_id = self._permission(canonical)
             if reason is DecisionReason.ALLOWED_BY_POLICY and context_check is not None:
-                reason, context_id = context_check(proposal)
+                reason, context_id = context_check(canonical)
                 if reason is not DecisionReason.ALLOWED_BY_POLICY:
                     rule_id = None
             duration_us = (clock() - started) // 1_000
-            digest = proposal.digest
+            digest = canonical.digest
+            proposal = canonical
 
-        return PolicyDecision(
+        decision = PolicyDecision(
             decision_id=uuid4(),
             outcome=(
                 DecisionOutcome.ALLOW
@@ -122,3 +135,4 @@ class ConfiguredPolicyEngine:
             decided_at=datetime.now(UTC),
             duration_us=duration_us,
         )
+        return decision, proposal

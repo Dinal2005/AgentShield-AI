@@ -157,6 +157,7 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
             200: {"content": {"application/json": {"example": _DECISION_EXAMPLE}}},
         },
         openapi_extra=_REQUEST_SCHEMA,
+        response_model_exclude_unset=True,
     )
     async def authorise(
         request: Request,
@@ -167,13 +168,27 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
         if not runtime.credentials.active(identity.grant):
             raise auth_required()
         identity.require_suite(data.suite, runtime.service.clock())
-        decision = await run_in_threadpool(
-            runtime.service.authorise, identity.grant.handle, data.proposal()
+        simulate = (
+            runtime.enterprise_enabled
+            and runtime.demo_simulation_enabled
+            and data.suite == ENTERPRISE_SUITE
         )
-        return DecisionResponse.from_decision(decision)
+        result = await run_in_threadpool(
+            runtime.service.authorise_request,
+            identity.grant.handle,
+            data.proposal(),
+            simulate=simulate,
+        )
+        response = DecisionResponse.from_decision(result.decision)
+        if simulate:
+            response.journal_status = "recorded"
+            response.execution_status = result.execution_status
+            response.execution_receipt = result.receipt
+        return response
 
     @api.get(
         "/decisions/{decision_id}",
+        response_model_exclude_unset=True,
         responses={
             404: {
                 "model": ErrorResponse,

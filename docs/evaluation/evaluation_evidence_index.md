@@ -9,3 +9,7 @@
 | Academic handoff | Track supported claims and pending approval. | [Dissertation evidence pack](../research/dissertation_evidence_pack.md), [approval gates](../research/research_approval_gates.md) |
 
 Phase 8E consolidates evidence on 29 November 2026. The original title and research question remain in force. The feasibility-focused evaluation is provisional pending supervisor acceptance. Research recovery is paused pending genuinely new material evidence and applicable approvals.
+
+## Phase 10D software evidence
+
+The [software snapshot](software_verification_snapshot.json) identifies the tested Phase 10D working tree and checkpoint 015 parent. The dashboard reads that snapshot separately from the historical [aggregate dataset counts](evaluation_counts.json). See the [security verification and demonstration captures](security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard) and [requirements reassessment](requirements_traceability.md#phase-10d-reassessment). Simulation receipts and fictional comparisons are local software evidence. Research approval gates and feasibility findings remain open as documented.

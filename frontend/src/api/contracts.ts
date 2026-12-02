@@ -11,6 +11,9 @@ export type Decision = {
   context_id: string | null
   decided_at: string
   duration_us: number
+  journal_status?: 'recorded'
+  execution_status?: 'not_attempted' | 'simulated' | 'failed'
+  execution_receipt?: { receipt_id: string; operation: 'READ' | 'SEND' } | null
 }
 export type Tool = { tool: string; suite: string; registry_revision: number; source: 'synthetic' }
 export type Policy = {
@@ -57,7 +60,19 @@ export const decision: Guard<Decision> = (value): value is Decision =>
   uuid(value.policy_version) && typeof value.reason_code === 'string' &&
   typeof value.explanation === 'string' && nullableUuid(value.rule_id) &&
   nullableUuid(value.context_id) && timestamp(value.decided_at) && natural(value.duration_us) &&
-  (value.outcome === 'ALLOW') === (value.reason_code === 'ALLOWED_BY_POLICY')
+  (value.outcome === 'ALLOW') === (value.reason_code === 'ALLOWED_BY_POLICY') &&
+  simulationFields(value)
+
+function simulationFields(value: Record<string, unknown>): boolean {
+  if (value.execution_status === undefined) return value.journal_status === undefined && value.execution_receipt === undefined
+  if (value.journal_status !== 'recorded') return false
+  if (value.execution_status === 'not_attempted') return value.outcome === 'DENY' && value.execution_receipt === null
+  if (value.outcome !== 'ALLOW') return false
+  if (value.execution_status === 'failed') return value.execution_receipt === null
+  return value.execution_status === 'simulated' && object(value.execution_receipt) &&
+    uuid(value.execution_receipt.receipt_id) &&
+    (value.execution_receipt.operation === 'READ' || value.execution_receipt.operation === 'SEND')
+}
 
 export const tool: Guard<Tool> = (value): value is Tool =>
   object(value) && typeof value.tool === 'string' && typeof value.suite === 'string' &&

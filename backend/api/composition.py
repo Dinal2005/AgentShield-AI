@@ -50,6 +50,7 @@ class Runtime:
     policies: tuple[PolicyMetadata, ...]
     enterprise_enabled: bool = False
     demo_comparison_enabled: bool = False
+    demo_simulation_enabled: bool = False
 
 
 def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
@@ -186,4 +187,5 @@ def compose_demo(
         ),
         settings.enterprise_enabled,
         settings.demo_comparison_enabled,
+        settings.demo_simulation_enabled,
     )

@@ -42,3 +42,9 @@ Routes remain unchanged. In explicit PostgreSQL mode, readiness checks the actua
 `GET /api/v1/demo/comparison?scenario=COM-01&preset=unauthorised` requires both the enterprise flag and `AGENTSHIELD_DEMO_COMPARISON_ENABLED=true`. It also requires auditor capability and enterprise entitlement. The accepted preset values are `legitimate` and `unauthorised`. Additional query fields are invalid. The server resolves the fixture and controlled context. Unknown scenarios or a disabled route return 404. Missing or revoked credentials return 401 and insufficient entitlement or capability returns 403.
 
 The response contains `comparison_id`, `static` and `contextual`. Each result includes engine, policy version, outcome, reason code, explanation and duration in microseconds. It includes no operational decision ID. Comparison references cannot be used for operational lookup. Results do not enter the operational journal, and this route does not change the behaviour of `POST /api/v1/authorisations`.
+
+## Fictional simulation response
+
+With `AGENTSHIELD_ENTERPRISE_ENABLED=true` and `AGENTSHIELD_DEMO_SIMULATION_ENABLED=true`, a completed enterprise authorisation includes `journal_status: "recorded"` and `execution_status`. The latter is `not_attempted` for a DENY, `simulated` for an inert receipt, or `failed` when the simulator fails after the journal acknowledges an ALLOW. `execution_receipt` is null except for a simulation receipt, which has `receipt_id` and `operation` (READ or SEND). The status describes acknowledgement from the configured journal. A memory journal is volatile.
+
+The optional fields are omitted for the legacy profile, disabled simulation, stored decision lookup and comparison results. Authentication, validation and journal errors retain their existing HTTP error responses. Receipt IDs are presentation references with no lookup or execution authority.

@@ -31,3 +31,11 @@ Unverified identity, invalid proposals, unusable configuration, provider failure
 ## Phase 5B transaction integration
 
 The PostgreSQL adapter implements the same append contract. The service holds its local context lease across the repository transaction and returns only after confirmed commit. A bounded synchronous pool and statement timeout constrain database waits. Ownership-filtered reads and keyset pagination live in the repository. Database transaction time remains outside engine duration. There is no transaction timing metric. See [database design](database_design.md) for atomicity, ambiguous commit outcomes and process-local revocation limits.
+
+## Phase 10D fictional simulation
+
+The contextual evaluator can return the exact immutable canonical proposal it used to build the decision. When both enterprise and simulation are enabled, the authorisation service retains that object inside the current context lease. Only after the mandatory journal acknowledges the decision and audit record does the service create and consume its one-use continuation. The continuation checks object identity, canonical digest, contextual engine, ALLOW and an explicit fictional tool-operation allowlist.
+
+The continuation is process-local and has no HTTP representation. Historical decisions, static comparison results and caller-supplied outcomes cannot reach it. A receipt contains a new opaque ID and the fictional operation. It does not invoke any tool, and receipt state is not stored in PostgreSQL. A simulator failure preserves the recorded policy decision and returns a separate failure status.
+
+This design narrows the decision-to-use window within the context lease. It does not provide cross-process revocation coordination, cross-request idempotency or exactly-once execution. If the journal reports an error, the continuation is withheld even when a connection failure makes the database commit state ambiguous.

@@ -20,6 +20,7 @@ from backend.domain.contracts import (
     PolicyEngine,
 )
 from backend.domain.decisions import DecisionReason, PolicyDecision
+from backend.services.simulation import ExecutionStatus, SimulationReceipt
 
 MAX_JSON_DEPTH = 8
 _JSON_MEDIA = re.compile(
@@ -107,6 +108,9 @@ class DecisionResponse(BaseModel):
     context_id: UUID | None
     decided_at: datetime
     duration_us: int
+    journal_status: Literal["recorded"] | None = None
+    execution_status: ExecutionStatus | None = None
+    execution_receipt: SimulationReceipt | None = None
 
     @classmethod
     def from_decision(cls, decision: PolicyDecision) -> "DecisionResponse":

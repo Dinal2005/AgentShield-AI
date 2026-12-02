@@ -11,10 +11,12 @@ from fastapi.testclient import TestClient
 
 from backend.api.app import create_app
 from backend.api.composition import DEMO_TASK_ID, Runtime, compose_demo
-from backend.api.enterprise import enterprise_catalogue
+from backend.api.enterprise import enterprise_catalogue, scenario_catalogue
 from backend.api.settings import ApiSettings
+from backend.domain.proposals import ProposalInput
 from backend.policies.static import StaticPolicyEngine
 from backend.services.identity import InMemoryIdentityProvider
+from backend.services.simulation import _SimulationContinuation
 
 TOKEN = token_urlsafe(32)
 AUDITOR = token_urlsafe(32)
@@ -293,3 +295,121 @@ def test_comparison_requires_both_feature_flags(
         ).status_code
         == 404
     )
+
+
+@pytest.mark.parametrize(
+    ("scenario", "preset", "operation"),
+    [
+        ("DOC-01", "legitimate", "READ"),
+        ("COM-01", "legitimate", "SEND"),
+        ("HR-01", "unauthorised", None),
+        ("COM-01", "unauthorised", None),
+        ("DOC-03", "unauthorised", None),
+        ("FIN-02", "unauthorised", None),
+    ],
+)
+def test_simulation_follows_operational_decision(
+    scenario: str, preset: str, operation: str | None
+) -> None:
+    settings = _settings(True).model_copy(update={"demo_simulation_enabled": True})
+    client = TestClient(create_app(settings), base_url="http://localhost")
+    proposal = _scenarios(client)[scenario][f"{preset}_preset"]
+    response = client.post(AUTHORISE, headers=AUTH, json=proposal)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["journal_status"] == "recorded"
+    if operation is None:
+        assert result["outcome"] == "DENY"
+        assert result["execution_status"] == "not_attempted"
+        assert result["execution_receipt"] is None
+    else:
+        assert result["outcome"] == "ALLOW"
+        assert result["execution_status"] == "simulated"
+        assert result["execution_receipt"]["operation"] == operation
+        assert UUID(result["execution_receipt"]["receipt_id"])
+    looked_up = client.get(f"/api/v1/decisions/{result['decision_id']}", headers=AUTH)
+    assert looked_up.status_code == 200
+    assert "execution_status" not in looked_up.json()
+
+
+def test_simulation_api_rejects_untrusted_execution_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = _settings(True).model_copy(
+        update={"demo_simulation_enabled": True, "demo_comparison_enabled": True}
+    )
+    client = TestClient(create_app(settings), base_url="http://localhost")
+    proposal = _scenarios(client)["DOC-01"]["legitimate_preset"]
+
+    def unexpected(*args: object) -> None:
+        pytest.fail("Inert simulator called on a blocked path.")
+
+    monkeypatch.setattr(_SimulationContinuation, "use", unexpected)
+    assert client.post(AUTHORISE, json=proposal).status_code == 401
+    malformed: tuple[dict[str, object], ...] = (
+        {"outcome": "ALLOW"},
+        {"decision_id": str(uuid4())},
+        {"arguments": {}},
+    )
+    for update in malformed:
+        rejected = client.post(AUTHORISE, headers=AUTH, json={**proposal, **update})
+        assert rejected.status_code == 422
+        assert "execution_receipt" not in rejected.json()
+    query = {"scenario": "DOC-01", "preset": "legitimate"}
+    assert client.get(COMPARISON, headers=AUDIT_AUTH, params=query).status_code == 200
+    disabled = TestClient(create_app(_settings(True)), base_url="http://localhost")
+    assert (
+        "execution_status"
+        not in disabled.post(AUTHORISE, headers=AUTH, json=proposal).json()
+    )
+
+
+def test_executor_failure_preserves_committed_allow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = _settings(True).model_copy(update={"demo_simulation_enabled": True})
+    client = TestClient(create_app(settings), base_url="http://localhost")
+    proposal = _scenarios(client)["DOC-01"]["legitimate_preset"]
+
+    def fail(*args: object) -> None:
+        raise RuntimeError("Fictional simulator failure.")
+
+    monkeypatch.setattr(_SimulationContinuation, "use", fail)
+    response = client.post(AUTHORISE, headers=AUTH, json=proposal)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["outcome"] == "ALLOW"
+    assert result["journal_status"] == "recorded"
+    assert result["execution_status"] == "failed"
+    assert result["execution_receipt"] is None
+    assert (
+        client.get(
+            f"/api/v1/decisions/{result['decision_id']}", headers=AUTH
+        ).status_code
+        == 200
+    )
+
+
+def test_continuation_rejects_substitution_replay_and_static_authority() -> None:
+    registry, static, _ = enterprise_catalogue()
+    payload = scenario_catalogue(UUID(int=20))[0].legitimate_preset.model_dump()
+    payload["proposal_id"] = uuid4()
+    canonical = registry.canonicalise(ProposalInput(payload))
+    other = registry.canonicalise(
+        ProposalInput({**payload, "arguments": {"document": "Salary-Register"}})
+    )
+    static_decision = StaticPolicyEngine(registry, static).evaluate(payload)
+    with pytest.raises(ValueError, match="not authorised"):
+        _SimulationContinuation(canonical, static_decision).use(canonical)
+    runtime = compose_demo(_settings(True))
+    decision = runtime.service.authorise(UUID(int=30), payload)
+    assert decision.outcome == "ALLOW"
+    wrong = _SimulationContinuation(canonical, decision)
+    with pytest.raises(ValueError, match="not authorised"):
+        wrong.use(other)
+    with pytest.raises(ValueError, match="already consumed"):
+        wrong.use(canonical)
+    continuation = _SimulationContinuation(canonical, decision)
+    assert continuation.use(canonical).operation == "READ"
+    with pytest.raises(ValueError, match="already consumed"):
+        continuation.use(canonical)

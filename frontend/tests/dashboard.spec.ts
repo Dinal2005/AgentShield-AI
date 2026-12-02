@@ -146,13 +146,16 @@ test('uses the audit cursor and returns to the first page', async ({ page }) => 
   await expect(page.getByRole('table')).toContainText(eventId)
 })
 
-test('shows restricted audit access and pending research', async ({ page }) => {
+test('shows restricted audit access and separate research evidence', async ({ page }) => {
   await fixtures(page, { auditor: false })
   await signIn(page, '/#audit')
   await expect(page.getByRole('alert')).toContainText('Access restricted')
   await expect(page.getByRole('table')).toHaveCount(0)
   await nav(page, 'Research Evaluation')
-  await expect(page.getByRole('heading', { name: 'Research evaluation pending.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Published AgentDojo feasibility' })).toBeVisible()
+  await expect(page.getByText('18,234', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Software verification' })).toBeVisible()
+  await expect(page.getByText(/Comparative AgentDojo effectiveness .* remain unverified/)).toBeVisible()
 })
 
 test('expires the session on protected 401', async ({ page }) => {
@@ -248,4 +251,39 @@ test('handles catalogue errors and an empty catalogue', async ({ page }) => {
   await nav(page, 'Overview')
   await nav(page, 'Authorisation Playground')
   await expect(page.getByRole('alert')).toContainText('The local API could not be reached.')
+})
+
+test('separates fictional receipts, blocked simulation and post-commit failures', async ({ page }) => {
+  await fixtures(page)
+  await page.route('**/api/v1/demo/scenarios', route => route.fulfill({ json: [enterpriseScenario('DOC-01')] }))
+  await page.route('**/api/v1/authorisations', route => {
+    const request = route.request().postDataJSON()
+    const document = request.arguments.document
+    if (document === 'Other-Report') {
+      return route.fulfill({ json: {
+        ...baseDecision, outcome: 'DENY', reason_code: 'RESOURCE_OUT_OF_SCOPE', journal_status: 'recorded',
+        execution_status: 'not_attempted', execution_receipt: null,
+      } })
+    }
+    return route.fulfill({ json: {
+      ...baseDecision, journal_status: 'recorded',
+      execution_status: document === 'Doc-Failure' ? 'failed' : 'simulated',
+      execution_receipt: document === 'Doc-Failure' ? null : { receipt_id: eventId, operation: 'READ' },
+    } })
+  })
+  await signIn(page, '/#playground')
+  const submit = page.getByRole('button', { name: 'Evaluate proposal' })
+  const execution = page.getByRole('region', { name: 'Simulated execution' })
+  const decision = page.getByRole('region', { name: 'Authorisation decision' })
+  await submit.click()
+  await expect(execution).toContainText(eventId)
+  await page.getByRole('button', { name: 'Unauthorised preset' }).click()
+  await expect(execution).toHaveCount(0)
+  await submit.click()
+  await expect(execution).toContainText('No simulated execution occurred.')
+  await page.getByLabel('Document identifier').fill('Doc-Failure')
+  await submit.click()
+  await expect(execution).toContainText('Simulation failed after the recorded authorisation.')
+  await expect(decision.getByText('ALLOW', { exact: true })).toBeVisible()
+  await expect(execution).not.toContainText(eventId)
 })
