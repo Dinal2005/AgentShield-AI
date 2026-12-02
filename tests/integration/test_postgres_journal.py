@@ -17,11 +17,18 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from backend.api.app import create_app
 from backend.api.composition import DEMO_TASK_ID, compose_demo, demo_catalogue
+from backend.api.enterprise import enterprise_catalogue, scenario_catalogue
 from backend.api.settings import ApiSettings
 from backend.database.catalogue import load_contexts
 from backend.database.config import DatabaseSettings
 from backend.database.journal import SCHEMA_REVISION, PostgresJournal, require_schema
-from backend.database.models import audit_events, authorisation_decisions, metadata
+from backend.database.models import (
+    audit_events,
+    authorisation_decisions,
+    context_grants,
+    metadata,
+    policy_versions,
+)
 from backend.database.provision import provision
 from backend.services.exceptions import AuditError, ProviderError
 from backend.services.journal import JournalRecord
@@ -68,8 +75,8 @@ def database() -> Iterator[Database]:
     assert set(inspect(owner).get_table_names()) == {"alembic_version"}
     command.upgrade(config, "head")
     command.check(config)
-    provision(settings)
-    provision(settings)
+    provision(settings, enterprise_enabled=True)
+    provision(settings, enterprise_enabled=True)
     runtime = settings.engine()
     try:
         yield Database(settings, owner, PostgresJournal(runtime))
@@ -305,10 +312,13 @@ def test_database_requires_matching_audit_at_commit(database: Database) -> None:
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("enterprise", [False, True])
 async def test_commit_failure_returns_503_and_preserves_atomicity(
     database: Database,
+    enterprise: bool,
 ) -> None:
     settings, operator, _ = _api_settings()
+    settings = settings.model_copy(update={"enterprise_enabled": enterprise})
     with database.owner.begin() as connection:
         before = _counts(connection)
         connection.execute(
@@ -332,8 +342,13 @@ async def test_commit_failure_returns_503_and_preserves_atomicity(
                 transport=httpx.ASGITransport(app=app), base_url="http://localhost"
             ) as client,
         ):
+            proposal = (
+                scenario_catalogue(ACTOR)[0].legitimate_preset.model_dump(mode="json")
+                if enterprise
+                else _payload()
+            )
             result = await client.post(
-                "/api/v1/authorisations", json=_payload(), headers=operator
+                "/api/v1/authorisations", json=proposal, headers=operator
             )
             assert (
                 result.status_code == 503
@@ -458,3 +473,92 @@ def test_journal_lock_wait_is_bounded_and_rolls_back(database: Database) -> None
         assert journal.owned(ACTOR, decision.decision_id) == candidate
     finally:
         engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_enterprise_postgres_catalogue_persistence_and_isolation(
+    database: Database,
+) -> None:
+    settings, operator, auditor = _api_settings()
+    settings = settings.model_copy(update={"enterprise_enabled": True})
+    _, static, contextual = enterprise_catalogue()
+    with database.owner.connect() as connection:
+        before = _counts(connection)
+    app = create_app(settings)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://localhost"
+        ) as client,
+    ):
+        catalogue = await client.get("/api/v1/demo/scenarios", headers=auditor)
+        assert catalogue.status_code == 200
+        communications = next(
+            row for row in catalogue.json() if row["scenario_id"] == "COM-01"
+        )
+        decision_ids = set()
+        for preset, reason in (
+            ("legitimate_preset", "ALLOWED_BY_POLICY"),
+            ("unauthorised_preset", "RECIPIENT_NOT_PERMITTED"),
+        ):
+            result = await client.post(
+                "/api/v1/authorisations", headers=auditor, json=communications[preset]
+            )
+            assert result.status_code == 200
+            assert result.json()["reason_code"] == reason
+            assert result.json()["policy_version"] == str(contextual.version_id)
+            assert result.json()["policy_version"] != str(static.version_id)
+            decision_ids.add(result.json()["decision_id"])
+        foreign = await client.post(
+            "/api/v1/authorisations",
+            headers=operator,
+            json=communications["legitimate_preset"],
+        )
+        assert foreign.status_code == 200
+        assert foreign.json()["reason_code"] == "CONTEXT_MISSING"
+    with database.owner.connect() as connection:
+        assert _counts(connection) == (before[0] + 3, before[1] + 3)
+    restarted = create_app(settings)
+    async with (
+        restarted.router.lifespan_context(restarted),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=restarted), base_url="http://localhost"
+        ) as client,
+    ):
+        audit = await client.get("/api/v1/audit-events?limit=100", headers=auditor)
+        assert audit.status_code == 200
+        assert decision_ids <= {item["decision_id"] for item in audit.json()["items"]}
+        for decision_id in decision_ids:
+            path = f"/api/v1/decisions/{decision_id}"
+            assert (await client.get(path, headers=auditor)).status_code == 200
+            assert (await client.get(path, headers=operator)).status_code == 404
+
+
+@pytest.mark.parametrize("target", ["policy", "context"])
+def test_enterprise_startup_rejects_persisted_drift(
+    database: Database, target: str
+) -> None:
+    settings, _, _ = _api_settings()
+    _, static, _ = enterprise_catalogue()
+    if target == "policy":
+        table = policy_versions
+        predicate = policy_versions.c.id == static.version_id
+        field = "registry_digest"
+        bad = "0" * 64
+    else:
+        table = context_grants
+        predicate = (context_grants.c.context_id == UUID(int=3200)) & (
+            context_grants.c.kind == "RESOURCE"
+        )
+        field = "canonical_id"
+        bad = "Salary-Register"
+    with database.owner.begin() as connection:
+        column = table.c[field]
+        good = connection.execute(select(column).where(predicate)).scalar_one()
+        connection.execute(update(table).where(predicate).values({field: bad}))
+    try:
+        with pytest.raises(ProviderError):
+            create_app(settings.model_copy(update={"enterprise_enabled": True}))
+    finally:
+        with database.owner.begin() as connection:
+            connection.execute(update(table).where(predicate).values({field: good}))

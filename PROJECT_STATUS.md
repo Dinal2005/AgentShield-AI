@@ -4,6 +4,10 @@
 
 Phase 8E — Provisional evaluation evidence consolidated on 29 November 2026. The current approved title and research question remain in force. Eligibility recovery is paused unless new evidence becomes available. See the [evaluation evidence index](docs/evaluation/evaluation_evidence_index.md).
 
+## Phase 10B — Enterprise demonstration backend
+
+The opt-in enterprise suite adds fictional document and email proposals, reviewed task bindings and an authenticated scenario catalogue. The runtime decision path remains contextual. The student reported that the module permits AI-assisted code generation for this work. University approval was not independently verified. See the [enterprise demonstration notes](docs/development/enterprise_demonstration.md).
+
 ## Phase 1 completed on 25 November 2026
 
 - Inspected the existing Git repository and preserved its tracked .gitattributes file.

@@ -152,22 +152,26 @@ def _provision_context(connection: Connection, context: TrustedTaskContext) -> N
 
 def _require_policy(connection: Connection, policy: PolicyVersion) -> None:
     stored = connection.execute(
-        select(policy_versions.c.configuration_digest).where(
+        select(
+            policy_versions.c.configuration_digest, policy_versions.c.registry_digest
+        ).where(
             policy_versions.c.id == policy.version_id,
         )
-    ).scalar_one_or_none()
-    if stored != policy.digest:
+    ).one_or_none()
+    if stored != (policy.digest, policy.registry_digest):
         raise ProviderError("Approved policy snapshot is unavailable.")
 
 
 def load_contexts(
-    engine: Engine, policy: PolicyVersion
+    engine: Engine, policy: PolicyVersion, *, companion: PolicyVersion | None = None
 ) -> tuple[TrustedTaskContext, ...]:
     """Load approved revision-one demonstration snapshots, not active lifecycle state."""
     try:
         with engine.connect() as connection:
             require_schema(connection)
             _require_policy(connection, policy)
+            if companion is not None:
+                _require_policy(connection, companion)
             rows = connection.execute(
                 select(trusted_task_contexts).where(
                     trusted_task_contexts.c.suite == policy.definition.suite,

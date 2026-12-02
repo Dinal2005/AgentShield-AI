@@ -131,3 +131,7 @@ Recorded the five advisory unresolved responses without human verification. Revi
 ## 29 November 2026 — Phase 8E
 
 Consolidated architecture, software verification and dataset feasibility evidence. Verified the four-ID overlap and recomputed unique-result linkage structurally. Recollected 305 backend and 12 frontend tests and reran 32 research-tooling cases. Prepared the evidence pack and seven figures. Checkpoint 012 was absent, so retained checkpoint 011 and the existing unstaged Phase 8A.6 documentation. See the [evidence index](../evaluation/evaluation_evidence_index.md).
+
+## 2 December 2026 — Phase 10B
+
+Recorded the student's confirmation that the previous Amber restriction was removed and AI-assisted code generation was permitted. This was student-reported and not independently verified. Implemented the opt-in fictional enterprise catalogue, trusted contexts, paired policy snapshots and read-only scenario API. Verified 355 tests with isolated PostgreSQL, including restart persistence and transactional rollback. Preserved the running legacy demo, frozen tag and research artefacts. See the [enterprise demonstration notes](enterprise_demonstration.md) for the observed decisions and proposed inert executor.

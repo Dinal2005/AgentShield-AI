@@ -7,13 +7,19 @@ from psycopg import sql
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.api.composition import demo_catalogue, demo_context
+from backend.api.enterprise import (
+    DEMO_PRINCIPALS,
+    enterprise_catalogue,
+    enterprise_contexts,
+)
+from backend.api.settings import ApiSettings
 from backend.database.catalogue import provision_catalogue
 from backend.database.config import DatabaseSettings
 from backend.domain.contracts import ConfigurationError
 from backend.services.exceptions import ProviderError
 
 
-def provision(settings: DatabaseSettings) -> None:
+def provision(settings: DatabaseSettings, *, enterprise_enabled: bool = False) -> None:
     """Install demonstration rows and role privileges using the schema owner."""
     now = datetime.now(UTC)
     registry, policy = demo_catalogue()
@@ -34,6 +40,17 @@ def provision(settings: DatabaseSettings) -> None:
                 ),
                 now,
             )
+            if enterprise_enabled:
+                enterprise_registry, static, contextual = enterprise_catalogue()
+                contexts = tuple(
+                    context
+                    for principal in DEMO_PRINCIPALS
+                    for context in enterprise_contexts(principal, now)
+                )
+                provision_catalogue(connection, enterprise_registry, static, (), now)
+                provision_catalogue(
+                    connection, enterprise_registry, contextual, contexts, now
+                )
         with (
             psycopg.connect(
                 host=admin.host,
@@ -102,7 +119,9 @@ def provision(settings: DatabaseSettings) -> None:
 def main() -> None:
     """Run controlled local provisioning after Alembic upgrade."""
     try:
-        provision(DatabaseSettings())
+        provision(
+            DatabaseSettings(), enterprise_enabled=ApiSettings().enterprise_enabled
+        )
     except (ValueError, ConfigurationError, ProviderError):
         raise SystemExit(
             "Local database provisioning failed. Check the dedicated configuration."

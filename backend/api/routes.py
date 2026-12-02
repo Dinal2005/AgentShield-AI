@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, Response
 
 from backend.api.composition import DEMO_TASK_ID, Runtime
+from backend.api.enterprise import ENTERPRISE_SUITE, scenario_catalogue
 from backend.api.errors import auth_required, forbidden, not_found
 from backend.api.pagination import Page, Paginator
 from backend.api.schemas import (
@@ -18,6 +19,7 @@ from backend.api.schemas import (
     ErrorResponse,
     HealthResponse,
     PolicyMetadata,
+    ScenarioMetadata,
     ToolMetadata,
     read_proposal,
 )
@@ -215,6 +217,16 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
             if len(rows) > limit
             else None,
         )
+
+    if runtime.enterprise_enabled:
+
+        @api.get("/demo/scenarios")
+        def scenarios(
+            identity: Annotated[AuthenticatedCaller, Depends(caller)],
+        ) -> tuple[ScenarioMetadata, ...]:
+            """List fictional presets for the currently entitled principal."""
+            identity.require_suite(ENTERPRISE_SUITE, runtime.service.clock())
+            return scenario_catalogue(identity.caller.principal_id)
 
     root.include_router(api)
     return root

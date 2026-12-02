@@ -12,7 +12,13 @@ from pydantic import BaseModel, ValidationError, WithJsonSchema, field_validator
 from starlette.requests import ClientDisconnect
 
 from backend.api.errors import PublicError, invalid_request
-from backend.domain.contracts import Contract, DecisionOutcome, Identifier, PolicyEngine
+from backend.domain.contracts import (
+    Contract,
+    DecisionOutcome,
+    Identifier,
+    OperationType,
+    PolicyEngine,
+)
 from backend.domain.decisions import DecisionReason, PolicyDecision
 
 MAX_JSON_DEPTH = 8
@@ -55,6 +61,29 @@ class AuthorisationRequest(Contract):
     def proposal(self) -> dict[str, object]:
         """Add server-owned correlation metadata for the application service."""
         return {**self.model_dump(), "proposal_id": uuid4()}
+
+
+class ScenarioPreset(BaseModel):
+    """Wire representation of a fictional proposal preset."""
+
+    suite: Identifier
+    tool: Identifier
+    arguments: dict[str, str]
+    task_id: UUID
+
+
+class ScenarioMetadata(BaseModel):
+    """Public fictional task information, separate from trusted authority."""
+
+    scenario_id: str
+    department: str
+    user_task: str
+    task_id: UUID
+    tool: Identifier
+    operation: OperationType
+    permission_summary: tuple[str, ...]
+    legitimate_preset: ScenarioPreset
+    unauthorised_preset: ScenarioPreset
 
 
 class ErrorResponse(BaseModel):

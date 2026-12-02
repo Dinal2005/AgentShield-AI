@@ -4,6 +4,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from backend.api.enterprise import (
+    DEMO_PRINCIPALS,
+    enterprise_catalogue,
+    enterprise_contexts,
+)
 from backend.api.schemas import PolicyMetadata, ToolMetadata
 from backend.api.security import BearerStore, CredentialGrant
 from backend.api.settings import ApiSettings
@@ -43,6 +48,7 @@ class Runtime:
     journal: ReadableJournal
     tools: tuple[ToolMetadata, ...]
     policies: tuple[PolicyMetadata, ...]
+    enterprise_enabled: bool = False
 
 
 def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
@@ -79,7 +85,7 @@ def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
 
 def demo_context(index: int, now: datetime, expires: datetime) -> TrustedTaskContext:
     """Build one fictional principal's reviewed context."""
-    principal = UUID(int=20 + index)
+    principal = DEMO_PRINCIPALS[index]
     return TrustedTaskContext(
         context_id=UUID(int=40 + index),
         revision=1,
@@ -115,25 +121,31 @@ def compose_demo(
     """Provision local identities and load frozen demonstration context."""
     now = datetime.now(UTC)
     expires = now + timedelta(hours=8)
-    registry, version = demo_catalogue()
-    tool = registry.definitions[0]
+    catalogues = [demo_catalogue()]
+    if settings.enterprise_enabled:
+        registry, _, contextual = enterprise_catalogue()
+        catalogues.append((registry, contextual))
+    suites = frozenset(version.definition.suite for _, version in catalogues)
     contexts = InMemoryContextStore(frozenset())
     identities: dict[UUID, VerifiedCaller] = {}
     entries: list[tuple[str, CredentialGrant]] = []
     for index, digest in enumerate((settings.operator_digest, settings.auditor_digest)):
         if digest is None:
             continue
-        principal, handle = UUID(int=20 + index), UUID(int=30 + index)
+        principal, handle = DEMO_PRINCIPALS[index], UUID(int=30 + index)
         identities[handle] = VerifiedCaller(
             principal_id=principal,
             authority="local_demo",
-            suites=frozenset({"demo"}),
+            suites=suites,
             valid_from=now,
             expires_at=expires,
         )
         entries.append((digest, CredentialGrant(handle, audit=index == 1)))
         if snapshots is None:
             contexts.provision(demo_context(index, now, expires))
+            if settings.enterprise_enabled:
+                for snapshot in enterprise_contexts(principal, now):
+                    contexts.provision(snapshot)
     if snapshots is not None:
         for snapshot in snapshots:
             contexts.provision(snapshot)
@@ -141,19 +153,25 @@ def compose_demo(
     service = AuthorisationService(
         InMemoryIdentityProvider(identities),
         contexts.reader(),
-        InMemoryPolicyProvider((OperationalPolicy(registry, version),)),
+        InMemoryPolicyProvider(
+            tuple(
+                OperationalPolicy(registry, version) for registry, version in catalogues
+            )
+        ),
         journal,
     )
     return Runtime(
         service,
         BearerStore(tuple(entries)),
         journal,
-        (
+        tuple(
             ToolMetadata(
                 tool=tool.name, suite=tool.suite, registry_revision=registry.revision
-            ),
+            )
+            for registry, _ in catalogues
+            for tool in registry.definitions
         ),
-        (
+        tuple(
             PolicyMetadata(
                 policy_id=version.definition.policy_id,
                 suite=version.definition.suite,
@@ -162,6 +180,8 @@ def compose_demo(
                 revision=version.revision,
                 active=True,
                 configuration_digest=version.digest,
-            ),
+            )
+            for _, version in catalogues
         ),
+        settings.enterprise_enabled,
     )

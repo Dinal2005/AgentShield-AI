@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import Response
 
 from backend.api.composition import Runtime, compose_demo, demo_catalogue
+from backend.api.enterprise import enterprise_catalogue, verify_enterprise_contexts
 from backend.api.errors import PublicError, error_response, register_errors
 from backend.api.routes import build_routes
 from backend.api.settings import ApiSettings
@@ -34,6 +35,13 @@ def create_app(
         try:
             _, version = demo_catalogue()
             snapshots = load_contexts(engine, version)
+            if settings.enterprise_enabled:
+                _, static, contextual = enterprise_catalogue()
+                enterprise_snapshots = load_contexts(
+                    engine, contextual, companion=static
+                )
+                verify_enterprise_contexts(enterprise_snapshots)
+                snapshots += enterprise_snapshots
             runtime = compose_demo(
                 settings, journal=PostgresJournal(engine), snapshots=snapshots
             )
