@@ -180,3 +180,6 @@ pre { border-radius: 9px; background: #0a1323; border: 1px solid var(--border); 
   .panel { padding: 15px; }
   .primary, .secondary, .icon-button { min-height: 44px; }
 }
+
+details.panel > summary { cursor: pointer; font-weight: 650; }
+details.panel > p, details.panel > button { margin-top: 10px; }

@@ -52,3 +52,13 @@ The functional test suite exercises the actual static engine and the contextual 
 Ran `AGENTSHIELD_RUN_POSTGRES_TESTS=1 .venv/bin/python -m pytest --cov=backend --cov-report=json:.venv/phase10b-coverage.json -q tests experiments/tests` with the isolated PostgreSQL 16 configuration. Passed 355 tests without skips or failures, including 323 backend tests and 32 offline tooling tests. Coverage was 97.41% of backend statements and 93.10% of backend branches. Starlette emitted one TestClient adapter deprecation warning. Ruff lint and formatting, strict mypy, pip check and Git whitespace checks passed.
 
 The isolated database tests verified provisioning, schema drift checks, refusal of policy or context drift, principal isolation, recipient decisions, both journal rows across API restart and rollback on commit failure. The isolated service was stopped after testing. The original service and volume were left in place. The enterprise feature was not enabled on the original running application.
+
+## Phase 10C interactive laboratory
+
+The playground loads the signed-in principal's catalogue and sends only the structured proposal preview to the existing contextual authorisation endpoint. Use COM-01's unauthorised preset for the COM-02 recipient-substitution example. The walkthrough renders a fictional note as plain text. The gateway evaluates the target mailbox in the proposal. The note and proposal are never executed.
+
+Enable live comparison separately with `AGENTSHIELD_DEMO_COMPARISON_ENABLED=true`. Both flags are off by default. The comparison accepts scenario and preset identifiers only and resolves the exact proposal, entitlement and task context on the server. The static and contextual versions share one registry and matching grants. The backend checks that both evaluated digests match its canonical proposal. The comparison returns individual engine measurements and a comparison-only reference. It writes no operational decision or audit rows and grants no execution authority.
+
+The nine expected results in the table above were reproduced through the live comparison and contextual playground. The isolated PostgreSQL test also verified the COM-01 alternate recipient result without adding journal rows. These are fictional software results. They establish no comparative effectiveness or performance.
+
+Rollback is independent for each flag. Disable comparison first to retain the enterprise playground, or disable enterprise to restore the legacy playground and remove both demo endpoints. Restart only the intended API. No schema change or database reset is required.

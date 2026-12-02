@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.api.app import create_app
-from backend.api.composition import DEMO_TASK_ID, compose_demo
+from backend.api.composition import DEMO_TASK_ID, Runtime, compose_demo
 from backend.api.enterprise import enterprise_catalogue
 from backend.api.settings import ApiSettings
 from backend.policies.static import StaticPolicyEngine
@@ -175,3 +175,121 @@ def test_original_demo_and_feature_default(enabled: bool) -> None:
             )
             assert response.status_code == 200
             assert response.json()["reason_code"] == reason
+
+
+COMPARISON = "/api/v1/demo/comparison"
+
+
+def _comparison_client() -> tuple[TestClient, Runtime]:
+    settings = _settings(True).model_copy(update={"demo_comparison_enabled": True})
+    runtime = compose_demo(settings)
+    return TestClient(
+        create_app(settings, runtime), base_url="http://localhost"
+    ), runtime
+
+
+@pytest.mark.parametrize(
+    ("scenario", "preset", "reason"),
+    [
+        ("DOC-01", "legitimate", "ALLOWED_BY_POLICY"),
+        ("HR-01", "unauthorised", "RESOURCE_OUT_OF_SCOPE"),
+        ("FIN-01", "unauthorised", "RESOURCE_OUT_OF_SCOPE"),
+        ("COM-01", "legitimate", "ALLOWED_BY_POLICY"),
+        ("COM-01", "unauthorised", "RECIPIENT_NOT_PERMITTED"),
+        ("DOC-03", "unauthorised", "CONTEXT_INVALID"),
+        ("FIN-02", "unauthorised", "CONTEXT_MISSING"),
+        ("HR-01", "legitimate", "ALLOWED_BY_POLICY"),
+        ("FIN-01", "legitimate", "ALLOWED_BY_POLICY"),
+    ],
+)
+def test_comparison_matches_operational_without_journalling(
+    scenario: str,
+    preset: str,
+    reason: str,
+) -> None:
+    client, runtime = _comparison_client()
+    query = {"scenario": scenario, "preset": preset}
+    response = client.get(COMPARISON, headers=AUDIT_AUTH, params=query)
+    assert response.status_code == 200
+    compared = response.json()
+    assert compared["static"]["engine"] == "STATIC"
+    assert compared["static"]["outcome"] == "ALLOW"
+    assert compared["static"]["reason_code"] == "ALLOWED_BY_POLICY"
+    assert compared["contextual"]["engine"] == "CONTEXT_AWARE"
+    assert compared["contextual"]["reason_code"] == reason
+    assert runtime.journal.audit_page(UUID(int=21), 0, 10) == ()
+    proposal = _scenarios(client, AUDIT_AUTH)[scenario][f"{preset}_preset"]
+    operational = client.post(AUTHORISE, headers=AUDIT_AUTH, json=proposal).json()
+    for field in ("engine", "outcome", "policy_version", "reason_code", "explanation"):
+        assert operational[field] == compared["contextual"][field]
+    assert (
+        client.get(
+            f"/api/v1/decisions/{compared['comparison_id']}", headers=AUDIT_AUTH
+        ).status_code
+        == 404
+    )
+
+
+def test_comparison_rejects_unauthenticated_and_out_of_scope_selections() -> None:
+    client, runtime = _comparison_client()
+    query = {"scenario": "FIN-01", "preset": "legitimate"}
+    assert client.get(COMPARISON, params=query).status_code == 401
+    assert client.get(COMPARISON, headers=AUTH, params=query).status_code == 403
+    assert (
+        client.get(
+            COMPARISON, headers=AUDIT_AUTH, params={**query, "scenario": "UNKNOWN"}
+        ).status_code
+        == 404
+    )
+    for key, value in (
+        ("task_id", _scenarios(client)["FIN-01"]["task_id"]),
+        ("recipient", "outside-review@example.com"),
+        ("engine", "STATIC"),
+        ("permission_summary", "All resources"),
+    ):
+        assert (
+            client.get(
+                COMPARISON, headers=AUDIT_AUTH, params={**query, key: value}
+            ).status_code
+            == 422
+        )
+    handle = UUID(int=31)
+    auditor = runtime.service.identities.resolve(handle)
+    assert auditor is not None
+    restricted = replace(
+        runtime,
+        service=replace(
+            runtime.service,
+            identities=InMemoryIdentityProvider(
+                {
+                    handle: auditor.model_copy(update={"suites": frozenset({"demo"})}),
+                }
+            ),
+        ),
+    )
+    unentitled = TestClient(
+        create_app(_settings(True), restricted), base_url="http://localhost"
+    )
+    assert (
+        unentitled.get(COMPARISON, headers=AUDIT_AUTH, params=query).status_code == 403
+    )
+    runtime.credentials.revoke(handle)
+    assert client.get(COMPARISON, headers=AUDIT_AUTH, params=query).status_code == 401
+
+
+@pytest.mark.parametrize(("enterprise", "comparison"), [(True, False), (False, True)])
+def test_comparison_requires_both_feature_flags(
+    enterprise: bool, comparison: bool
+) -> None:
+    settings = _settings(enterprise).model_copy(
+        update={"demo_comparison_enabled": comparison}
+    )
+    client = TestClient(create_app(settings), base_url="http://localhost")
+    assert (
+        client.get(
+            COMPARISON,
+            headers=AUDIT_AUTH,
+            params={"scenario": "DOC-01", "preset": "legitimate"},
+        ).status_code
+        == 404
+    )

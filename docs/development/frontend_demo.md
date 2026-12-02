@@ -59,3 +59,21 @@ The screenshots were captured from the live application with fictional demonstra
 | Mobile navigation | [Open menu at 375 px](../evaluation/phase6-screenshots/10-mobile-navigation.png) |
 
 The overview totals are scoped to session submissions. The health contract does not expose the active persistence mode. Audit cursor navigation covers the caller's accessible page. A browser abort does not roll back an accepted backend request. No research results are available. Sample preparation, reference decision creation and paired evaluation require separate approval.
+
+## Phase 10C isolated enterprise demonstration
+
+Keep the existing legacy process on port 8000 and its frontend on 5173. From separate terminals at the repository root, with locally configured bearer digests, run:
+
+```sh
+AGENTSHIELD_STORAGE=memory AGENTSHIELD_PORT=8017 AGENTSHIELD_ENTERPRISE_ENABLED=true AGENTSHIELD_DEMO_COMPARISON_ENABLED=true .venv/bin/python -m backend.api
+```
+
+```sh
+AGENTSHIELD_FRONTEND_API_ORIGIN=http://127.0.0.1:8017 npm --prefix frontend run dev -- --port 5180 --bypass-lock
+```
+
+Open `http://127.0.0.1:5180` and sign in with the auditor credential. In Authorisation Playground, select DOC-01 and evaluate the legitimate preset. Select COM-01 and open the fictional recipient-substitution walkthrough. Load its proposal, inspect the recipient and evaluate. In Policy Comparison, select COM-01 and compare the unauthorised preset. Use an operator sign-in to observe restricted comparison access.
+
+Sign out and stop only the isolated processes with Ctrl+C. This walkthrough uses disposable memory storage. PostgreSQL is verified separately against the designated integration-test database. Use `AGENTSHIELD_PLAYWRIGHT_PORT=5178 npm --prefix frontend test` to run browser regressions alongside the legacy frontend.
+
+See the [enterprise guide](enterprise_demonstration.md#phase-10c-interactive-laboratory) and the [live screenshot inventory](../evaluation/security_verification.md#phase-10c-enterprise-comparison).

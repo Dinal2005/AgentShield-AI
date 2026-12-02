@@ -34,3 +34,11 @@ The verified Uvicorn command is `.venv/bin/python -m backend.api`. See the [loca
 ## Phase 5B storage integration
 
 Routes remain unchanged. In explicit PostgreSQL mode, readiness checks the actual required migration and journal tables. Decision retrieval queries by principal and decision ID. Audit queries filter principal and use a sequence keyset with bounded lookahead, preserving append order across inserts. The HMAC cursor remains bound to principal and route, and is invalid after API restart. Unknown and foreign decisions share 404. Database read or mandatory journal failure yields a redacted 503. The memory adapter remains a separate verification mode.
+
+## Enterprise demonstration comparison
+
+`GET /api/v1/demo/scenarios` is available with `AGENTSHIELD_ENTERPRISE_ENABLED=true`. It requires a bearer credential entitled to the enterprise suite. It returns only fictional scenarios for that principal, including typed presets and informational permission summaries.
+
+`GET /api/v1/demo/comparison?scenario=COM-01&preset=unauthorised` requires both the enterprise flag and `AGENTSHIELD_DEMO_COMPARISON_ENABLED=true`. It also requires auditor capability and enterprise entitlement. The accepted preset values are `legitimate` and `unauthorised`. Additional query fields are invalid. The server resolves the fixture and controlled context. Unknown scenarios or a disabled route return 404. Missing or revoked credentials return 401 and insufficient entitlement or capability returns 403.
+
+The response contains `comparison_id`, `static` and `contextual`. Each result includes engine, policy version, outcome, reason code, explanation and duration in microseconds. It includes no operational decision ID. Comparison references cannot be used for operational lookup. Results do not enter the operational journal, and this route does not change the behaviour of `POST /api/v1/authorisations`.

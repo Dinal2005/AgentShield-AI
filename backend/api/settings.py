@@ -30,6 +30,7 @@ class ApiSettings(BaseSettings):
     cors_origins: tuple[str, ...] = ()
     storage: Literal["memory", "postgres"] = "memory"
     enterprise_enabled: bool = False
+    demo_comparison_enabled: bool = False
     openapi_enabled: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "WARNING"
 

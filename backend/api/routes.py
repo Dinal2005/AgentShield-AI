@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, Response
 
+from backend.api.comparison import ComparisonResult, ComparisonSelection, compare
 from backend.api.composition import DEMO_TASK_ID, Runtime
 from backend.api.enterprise import ENTERPRISE_SUITE, scenario_catalogue
 from backend.api.errors import auth_required, forbidden, not_found
@@ -227,6 +228,17 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
             """List fictional presets for the currently entitled principal."""
             identity.require_suite(ENTERPRISE_SUITE, runtime.service.clock())
             return scenario_catalogue(identity.caller.principal_id)
+
+    if runtime.enterprise_enabled and runtime.demo_comparison_enabled:
+
+        @api.get("/demo/comparison")
+        def comparison(
+            identity: Annotated[AuthenticatedCaller, Depends(caller)],
+            selection: Annotated[ComparisonSelection, Query()],
+        ) -> ComparisonResult:
+            """Compare both policies for one server-selected fictional proposal."""
+            identity.require_suite(ENTERPRISE_SUITE, runtime.service.clock())
+            return compare(runtime, identity, selection)
 
     root.include_router(api)
     return root

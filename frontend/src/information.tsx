@@ -1,6 +1,7 @@
 import { BookOpen, Database, FlaskConical, Layers3, ShieldCheck } from 'lucide-react'
 import { useCallback } from 'react'
 import type { Session } from './api/client'
+import { LiveComparison } from './enterprise'
 import { SUITE } from './operations'
 import { engineName, Heading, Remote, useRemote } from './ui'
 
@@ -9,6 +10,7 @@ export function Policies({ session }: { session: Session }) {
   const policies = useRemote(load)
   return <>
     <Heading title="Policy comparison" description="See how the static baseline and context-aware engine evaluate tool permissions." />
+    <LiveComparison session={session} />
     <div className="split">
       <section className="panel"><Layers3 className="accent" aria-hidden="true" /><h2>Static policy</h2>
         <p>Checks exact tool and operation permissions against the configured policy baseline.</p>
@@ -21,7 +23,7 @@ export function Policies({ session }: { session: Session }) {
     </div>
     <section className="panel"><h2>Fictional example</h2>
       <p>A document read may satisfy the baseline tool permission. If the task grants access to Doc-A only, the context-aware engine can deny a proposal to read Doc-Z.</p>
-      <p>Operational policy selection is controlled by the gateway. Paired evaluation is part of the pending research phase.</p>
+      <p>Operational policy selection is controlled by the gateway. The AgentDojo research evaluation remains pending.</p>
     </section>
     <section className="panel"><h2>Live policy metadata</h2><p>First page for the demonstration suite. Requires auditor access.</p>
       <Remote value={policies}>{data => data.items.length ? <ul className="simple-list">{data.items.map(item => <li key={item.policy_version}>

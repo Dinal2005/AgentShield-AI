@@ -100,3 +100,19 @@ The local defensive regression suite passed against checkpoint 006. The HTTP bou
 | Tool execution is absent | Offline predictions cannot establish prevented downstream side effects, end-to-end agent security or benchmark attack success rates. |
 
 See the [software verification summary](software_verification_summary.md) for commands, coverage and live evidence.
+
+## Phase 10C enterprise comparison
+
+Checkpoint 014 was the implementation baseline. The isolated PostgreSQL-enabled run passed 367 tests with zero failures or skips, including 335 backend tests, 22 of which required PostgreSQL, and 32 offline tooling tests. Backend coverage was 97.27% of statements and 92.27% of branches. One Starlette TestClient deprecation warning was reported. Fourteen Playwright browser regressions passed, including stale response suppression and catalogue errors.
+
+The comparison tests checked both feature flags, auditor capability, enterprise entitlement, revocation, unknown fixtures and rejection of caller-supplied task, recipient, engine and permission fields. Both evaluated engines must match the canonical proposal digest and configured baseline grants. Memory and PostgreSQL tests verified that comparison adds no operational journal records. The existing endpoint stays contextual and continues to journal actual decisions. The database schema was unchanged.
+
+An isolated live Chrome session used a real API with memory storage, exercised all nine scenario outcomes in the playground and comparison, and checked operator denial. PostgreSQL persistence was tested separately. Captures show fictional fixtures and individual software decisions.
+
+| View | Capture |
+| --- | --- |
+| Desktop legitimate proposal | [ALLOW](phase10c-screenshots/01-desktop-allowed.png) |
+| Desktop recipient substitution | [DENY](phase10c-screenshots/02-desktop-recipient-denied.png) |
+| Desktop comparison | [Side by side](phase10c-screenshots/03-desktop-comparison.png) |
+| Tablet comparison | [768 px](phase10c-screenshots/04-tablet-comparison.png) |
+| Mobile playground | [375 px](phase10c-screenshots/05-mobile-playground.png) |

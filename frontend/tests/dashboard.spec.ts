@@ -194,3 +194,58 @@ for (const width of [375, 768, 1024, 1440]) {
     expect(await withinViewport()).toBeTruthy()
   })
 }
+
+const enterpriseScenario = (scenario_id: string) => ({
+  scenario_id, department: 'Document Management', tool: 'read_document', operation: 'READ',
+  user_task: 'Review the fictional catalogue.', task_id: id,
+  permission_summary: ['Document: Catalogue-2027'],
+  legitimate_preset: { suite: 'enterprise', tool: 'read_document', task_id: id, arguments: { document: 'Catalogue-2027' } },
+  unauthorised_preset: { suite: 'enterprise', tool: 'read_document', task_id: id, arguments: { document: 'Other-Report' } },
+})
+
+test('clears an in-flight comparison on scenario change and reports disabled comparison', async ({ page }) => {
+  await fixtures(page)
+  await page.route('**/api/v1/demo/scenarios', route => route.fulfill({
+    json: [enterpriseScenario('DOC-01'), enterpriseScenario('DOC-03')],
+  }))
+  let release = () => {}
+  const pending = new Promise<void>(resolve => { release = resolve })
+  const comparisonResult = { comparison_id: id, static: { ...baseDecision, engine: 'STATIC' }, contextual: baseDecision }
+  await page.route('**/api/v1/demo/comparison?**', async route => {
+    if (new URL(route.request().url()).searchParams.get('scenario') === 'DOC-03') {
+      await route.fulfill({ status: 404, json: {} })
+      return
+    }
+    await pending
+    await route.fulfill({ json: comparisonResult }).catch(() => {})
+  })
+  await signIn(page, '/#policy')
+  const button = page.getByRole('button', { name: 'Compare policies' })
+  const first = page.waitForRequest('**/api/v1/demo/comparison?**')
+  await button.click()
+  await first
+  await page.getByLabel('Department and scenario').selectOption('DOC-03')
+  release()
+  await button.click()
+  await expect(page.getByText('Live comparison is disabled or this scenario is unavailable.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Static result' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in to the gateway' })).toBeVisible()
+})
+
+test('handles catalogue errors and an empty catalogue', async ({ page }) => {
+  await fixtures(page)
+  await page.route('**/api/v1/demo/scenarios', route => route.fulfill({ status: 403, json: {} }))
+  await signIn(page, '/#playground')
+  await expect(page.getByRole('alert')).toContainText('Access restricted.')
+  await page.unroute('**/api/v1/demo/scenarios')
+  await page.route('**/api/v1/demo/scenarios', route => route.fulfill({ json: [] }))
+  await nav(page, 'Overview')
+  await nav(page, 'Authorisation Playground')
+  await expect(page.getByText('No enterprise scenarios are available for this credential.')).toBeVisible()
+  await page.unroute('**/api/v1/demo/scenarios')
+  await page.route('**/api/v1/demo/scenarios', route => route.abort())
+  await nav(page, 'Overview')
+  await nav(page, 'Authorisation Playground')
+  await expect(page.getByRole('alert')).toContainText('The local API could not be reached.')
+})

@@ -4,7 +4,8 @@ import type { FormEvent } from 'react'
 import { cancelled, displayError, health, Session } from './api/client'
 import type { Decision, Tool } from './api/contracts'
 import { Policies, Research, System } from './information'
-import { Audit, History, Overview, Playground, SUITE } from './operations'
+import { EnterprisePlayground } from './enterprise'
+import { Audit, History, Overview, SUITE } from './operations'
 
 const links = [
   { id: 'overview', name: 'Overview', Icon: LayoutDashboard },
@@ -135,7 +136,7 @@ function Workspace({ session, tools, logout, status, refresh }: {
   const connectivity = statuses[status]
   const content = {
     overview: <Overview session={session} tools={tools} decisions={decisions} connectivity={connectivity} refresh={refresh} />,
-    playground: <Playground session={session} tools={tools} record={record} />,
+    playground: <EnterprisePlayground session={session} tools={tools} record={record} />,
     history: <History key={current.id} session={session} decisions={decisions} initialId={current.id} />,
     audit: <Audit session={session} />,
     policy: <Policies session={session} />,

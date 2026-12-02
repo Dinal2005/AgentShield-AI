@@ -1,6 +1,6 @@
 /** Local transport with an abort scope tied to one in-memory session. */
-import { auditEvent, decision, object, page, policy, tool } from './contracts'
-import type { Decision, Guard, Proposal } from './contracts'
+import { auditEvent, comparison, decision, object, page, policy, scenarios, tool } from './contracts'
+import type { Decision, Guard, Preset, Proposal } from './contracts'
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string, readonly requestId?: string) {
@@ -114,6 +114,22 @@ export class Session {
   }
   policies(suite: string, signal?: AbortSignal) {
     return this.#call('/api/v1/policies?' + new URLSearchParams({ suite }), page(policy), signal)
+  }
+  async scenarios(signal?: AbortSignal) {
+    try {
+      return await this.#call('/api/v1/demo/scenarios', scenarios, signal)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
+  }
+  async compare(scenario: string, preset: Preset, signal?: AbortSignal) {
+    try {
+      return await this.#call('/api/v1/demo/comparison?' + new URLSearchParams({ scenario, preset }), comparison, signal)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) throw new ApiError(404, 'Live comparison is disabled or this scenario is unavailable.')
+      throw error
+    }
   }
   authorise(proposal: Proposal, signal?: AbortSignal) {
     return this.#call('/api/v1/authorisations', decision, signal, proposal)

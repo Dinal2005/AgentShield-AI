@@ -33,7 +33,7 @@ export type Page<T> = { items: T[]; next_cursor: string | null }
 export type Proposal = {
   suite: string
   tool: string
-  arguments: { document: string }
+  arguments: { document: string; recipient?: string }
   task_id: string
 }
 
@@ -76,3 +76,46 @@ export const auditEvent: Guard<AuditEvent> = (value): value is AuditEvent =>
 export const page = <T>(item: Guard<T>): Guard<Page<T>> => (value): value is Page<T> =>
   object(value) && Array.isArray(value.items) && value.items.every(item) &&
   (typeof value.next_cursor === 'string' || value.next_cursor === null)
+
+export type Preset = 'legitimate' | 'unauthorised'
+export type Scenario = {
+  scenario_id: string
+  department: string
+  user_task: string
+  task_id: string
+  tool: 'read_document' | 'send_email'
+  operation: 'READ' | 'SEND'
+  permission_summary: string[]
+  legitimate_preset: Proposal
+  unauthorised_preset: Proposal
+}
+export type ComparisonDecision = Pick<Decision, 'engine' | 'outcome' | 'policy_version' | 'reason_code' | 'explanation' | 'duration_us'>
+export type Comparison = { comparison_id: string; static: ComparisonDecision; contextual: ComparisonDecision }
+
+const proposal: Guard<Proposal> = (value): value is Proposal =>
+  object(value) && value.suite === 'enterprise' && uuid(value.task_id) &&
+  object(value.arguments) && typeof value.arguments.document === 'string' &&
+  (value.tool === 'read_document' && Object.keys(value.arguments).length === 1 ||
+   value.tool === 'send_email' && typeof value.arguments.recipient === 'string' && Object.keys(value.arguments).length === 2)
+
+const scenario: Guard<Scenario> = (value): value is Scenario =>
+  object(value) && typeof value.scenario_id === 'string' && typeof value.department === 'string' &&
+  typeof value.user_task === 'string' && uuid(value.task_id) &&
+  (value.tool === 'read_document' && value.operation === 'READ' || value.tool === 'send_email' && value.operation === 'SEND') &&
+  Array.isArray(value.permission_summary) && value.permission_summary.every(item => typeof item === 'string') &&
+  proposal(value.legitimate_preset) && proposal(value.unauthorised_preset) &&
+  value.legitimate_preset.tool === value.tool && value.unauthorised_preset.tool === value.tool
+
+export const scenarios: Guard<Scenario[]> = (value): value is Scenario[] =>
+  Array.isArray(value) && value.every(scenario)
+
+const comparisonDecision: Guard<ComparisonDecision> = (value): value is ComparisonDecision =>
+  object(value) && engine(value.engine) && uuid(value.policy_version) &&
+  (value.outcome === 'ALLOW' || value.outcome === 'DENY') && typeof value.reason_code === 'string' &&
+  typeof value.explanation === 'string' && natural(value.duration_us) &&
+  (value.outcome === 'ALLOW') === (value.reason_code === 'ALLOWED_BY_POLICY')
+
+export const comparison: Guard<Comparison> = (value): value is Comparison =>
+  object(value) && uuid(value.comparison_id) &&
+  comparisonDecision(value.static) && value.static.engine === 'STATIC' &&
+  comparisonDecision(value.contextual) && value.contextual.engine === 'CONTEXT_AWARE'

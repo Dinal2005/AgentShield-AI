@@ -65,7 +65,7 @@ export function Overview({ session, tools, decisions, connectivity, refresh }: {
   </>
 }
 
-function useOperation<T>() {
+export function useOperation<T>() {
   const request = useRef<AbortController | null>(null)
   const [result, setResult] = useState<T | null>(null)
   const [error, setError] = useState('')

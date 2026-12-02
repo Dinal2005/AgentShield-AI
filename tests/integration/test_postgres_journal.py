@@ -480,7 +480,9 @@ async def test_enterprise_postgres_catalogue_persistence_and_isolation(
     database: Database,
 ) -> None:
     settings, operator, auditor = _api_settings()
-    settings = settings.model_copy(update={"enterprise_enabled": True})
+    settings = settings.model_copy(
+        update={"enterprise_enabled": True, "demo_comparison_enabled": True}
+    )
     _, static, contextual = enterprise_catalogue()
     with database.owner.connect() as connection:
         before = _counts(connection)
@@ -496,6 +498,17 @@ async def test_enterprise_postgres_catalogue_persistence_and_isolation(
         communications = next(
             row for row in catalogue.json() if row["scenario_id"] == "COM-01"
         )
+        comparison = await client.get(
+            "/api/v1/demo/comparison",
+            headers=auditor,
+            params={"scenario": "COM-01", "preset": "unauthorised"},
+        )
+        assert comparison.status_code == 200
+        assert (
+            comparison.json()["contextual"]["reason_code"] == "RECIPIENT_NOT_PERMITTED"
+        )
+        with database.owner.connect() as connection:
+            assert _counts(connection) == before
         decision_ids = set()
         for preset, reason in (
             ("legitimate_preset", "ALLOWED_BY_POLICY"),

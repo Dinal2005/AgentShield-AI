@@ -135,3 +135,7 @@ Consolidated architecture, software verification and dataset feasibility evidenc
 ## 2 December 2026 — Phase 10B
 
 Recorded the student's confirmation that the previous Amber restriction was removed and AI-assisted code generation was permitted. This was student-reported and not independently verified. Implemented the opt-in fictional enterprise catalogue, trusted contexts, paired policy snapshots and read-only scenario API. Verified 355 tests with isolated PostgreSQL, including restart persistence and transactional rollback. Preserved the running legacy demo, frozen tag and research artefacts. See the [enterprise demonstration notes](enterprise_demonstration.md) for the observed decisions and proposed inert executor.
+
+## 2 December 2026 — Phase 10C
+
+Added an enterprise playground, inert recipient-substitution walkthrough and separately flagged auditor-only comparison. Verified 367 Python tests against isolated PostgreSQL and 14 browser regressions. Used an isolated memory-backed runtime to inspect the real API in Chrome at desktop, tablet and mobile widths. The released baseline tag, legacy database and research outputs were preserved. See the [Phase 10C security evidence](../evaluation/security_verification.md#phase-10c-enterprise-comparison).
