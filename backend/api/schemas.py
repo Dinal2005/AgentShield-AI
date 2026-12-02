@@ -116,7 +116,7 @@ class DecisionResponse(BaseModel):
     def from_decision(cls, decision: PolicyDecision) -> "DecisionResponse":
         """Project an explicit allowlist and omit the internal proposal digest."""
         return cls(
-            **decision.model_dump(exclude={"proposal_digest"}),
+            **decision.model_dump(exclude={"proposal_digest", "sensitivity_detail"}),
             explanation=decision.explanation,
         )
 

@@ -15,7 +15,7 @@ from backend.domain.contracts import (
     UnsupportedToolError,
     configuration_digest,
 )
-from backend.domain.decisions import DecisionReason, PolicyDecision
+from backend.domain.decisions import DecisionReason, PolicyDecision, SensitivityDetail
 from backend.domain.proposals import ProposalInput, ToolProposal
 from backend.policies.configuration import PolicyVersion
 from backend.registry.tools import ToolRegistry
@@ -69,7 +69,9 @@ class ConfiguredPolicyEngine:
         self,
         payload: dict[str, object] | ProposalInput,
         clock: Callable[[], int],
-        context_check: Callable[[ToolProposal], tuple[DecisionReason, UUID | None]]
+        context_check: Callable[
+            [ToolProposal], tuple[DecisionReason, UUID | None, SensitivityDetail | None]
+        ]
         | None = None,
     ) -> PolicyDecision:
         """Evaluate a proposal, discarding the internal canonical value."""
@@ -80,7 +82,9 @@ class ConfiguredPolicyEngine:
         self,
         payload: dict[str, object] | ProposalInput,
         clock: Callable[[], int],
-        context_check: Callable[[ToolProposal], tuple[DecisionReason, UUID | None]]
+        context_check: Callable[
+            [ToolProposal], tuple[DecisionReason, UUID | None, SensitivityDetail | None]
+        ]
         | None = None,
     ) -> tuple[PolicyDecision, ToolProposal | None]:
         """Measure preparation and permission checks, then construct a decision.
@@ -90,6 +94,7 @@ class ConfiguredPolicyEngine:
         """
         started = clock()
         context_id = None
+        sensitivity_detail = None
         proposal_input = (
             payload if isinstance(payload, ProposalInput) else ProposalInput(payload)
         )
@@ -112,7 +117,7 @@ class ConfiguredPolicyEngine:
         else:
             reason, rule_id = self._permission(canonical)
             if reason is DecisionReason.ALLOWED_BY_POLICY and context_check is not None:
-                reason, context_id = context_check(canonical)
+                reason, context_id, sensitivity_detail = context_check(canonical)
                 if reason is not DecisionReason.ALLOWED_BY_POLICY:
                     rule_id = None
             duration_us = (clock() - started) // 1_000
@@ -129,6 +134,7 @@ class ConfiguredPolicyEngine:
             engine=self.engine,
             policy_version=self.policy_version,
             reason_code=reason,
+            sensitivity_detail=sensitivity_detail,
             proposal_digest=digest,
             rule_id=rule_id,
             context_id=context_id,

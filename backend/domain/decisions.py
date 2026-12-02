@@ -27,6 +27,11 @@ class DecisionReason(StrEnum):
     DESTINATION_NOT_PERMITTED = "DESTINATION_NOT_PERMITTED"
 
 
+class SensitivityDetail(StrEnum):
+    ABOVE_CEILING = "A resource exceeds the permitted sensitivity for this task."
+    CLASSIFICATION_UNAVAILABLE = "Required resource classification is unavailable."
+
+
 _EXPLANATIONS = MappingProxyType(
     {
         DecisionReason.ALLOWED_BY_POLICY: "The proposal meets the applicable policy rules.",
@@ -53,6 +58,7 @@ class PolicyDecision(Contract):
     policy_version: UUID
     reason_code: DecisionReason
     proposal_digest: Digest
+    sensitivity_detail: SensitivityDetail | None = None
     rule_id: UUID | None = None
     context_id: UUID | None = None
     decided_at: AwareDatetime
@@ -71,6 +77,13 @@ class PolicyDecision(Contract):
             self.outcome is DecisionOutcome.ALLOW
         ):
             raise ValueError("Decision outcome and reason disagree.")
+        if self.sensitivity_detail is not None and (
+            self.reason_code is not DecisionReason.TASK_SCOPE_VIOLATION
+            or self.context_id is None
+        ):
+            raise ValueError(
+                "A sensitivity denial requires a bound task scope violation."
+            )
         if self.engine is PolicyEngine.STATIC and (
             self.context_id is not None
             or self.reason_code
@@ -90,4 +103,6 @@ class PolicyDecision(Contract):
     @property
     def explanation(self) -> str:
         """Return safe text without interpolating proposal or context data."""
+        if self.sensitivity_detail is not None:
+            return self.sensitivity_detail.value
         return _EXPLANATIONS[self.reason_code]

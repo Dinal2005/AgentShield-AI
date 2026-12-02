@@ -4,6 +4,10 @@
 
 Phase 8E — Provisional evaluation evidence consolidated on 29 November 2026. The current approved title and research question remain in force. Eligibility recovery is paused unless new evidence becomes available. See the [evaluation evidence index](docs/evaluation/evaluation_evidence_index.md).
 
+## Phase 10D.1 — Resource sensitivity alignment
+
+Enterprise policy revision 2 independently enforces reviewed sensitivity and exact resource scope in the fictional DOC-04 task. Additive provisioning uses the existing schema. The approved research question and provisional feasibility framing remain in force. See the [sensitivity verification evidence](docs/evaluation/security_verification.md#phase-10d1-resource-sensitivity).
+
 ## Phase 10D — Fictional execution and research evidence dashboard
 
 The enterprise demonstration can issue inert simulated receipts following an acknowledged contextual ALLOW. The research page presents versioned aggregate feasibility and independent software verification evidence. Explicit resource sensitivity and comparative AgentDojo effectiveness remain open. See the [Phase 10D verification evidence](docs/evaluation/security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard).

@@ -72,3 +72,16 @@ Destination and verified-condition coverage uses a separate fictional sharing fi
 Resource sensitivity enforcement remains open. Exact identity and scope continue to apply. A sensitivity threshold needs a versioned source of resource classifications and task ceilings bound to approved policy provenance, a dedicated denial path and tests for in-scope restricted resources and missing classifications. Existing grants and snapshots cannot express that check. Using an ad hoc label or overloading the recipient/destination model would make the demo an inaccurate account of the policy.
 
 A candidate sensitivity catalogue would classify Catalogue-2027 and Finance-Summary as PUBLIC, Onboarding-Handbook and Launch-Brief as INTERNAL, and Salary-Register and Board-Forecast as RESTRICTED. CONFIDENTIAL is a reserved intermediate level. These are design labels only. The acceptance case should give an approved task exact scope over a restricted resource but a lower sensitivity ceiling and require a sensitivity denial even though identity matches. The same controlled check should fail closed for absent or unsupported classifications. Keep classification and ceiling fields outside the request contract.
+
+## Phase 10D.1 explicit resource sensitivity
+
+Enterprise policy revision 2 adds DOC-04. Its trusted context grants exact scope over both Catalogue-2027 and Board-Forecast. The contextual policy binds the reviewed task purpose to an INTERNAL ceiling. The fictional classification catalogue marks Catalogue-2027 PUBLIC and Board-Forecast RESTRICTED. The order is PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED. The catalogue API displays these classifications and this limit in the read-only summary. The proposal contract accepts neither.
+
+| DOC-04 proposal | Static | Context-aware |
+| --- | --- | --- |
+| Catalogue-2027 | ALLOW / ALLOWED_BY_POLICY | ALLOW / ALLOWED_BY_POLICY |
+| Board-Forecast | ALLOW / ALLOWED_BY_POLICY | DENY / TASK_SCOPE_VIOLATION. A resource exceeds the permitted sensitivity for this task. |
+
+The paired engines use identical canonical inputs and grants. The denied operational case produced no simulated receipt. The earlier scenario outcomes are preserved. Destination and verified-condition demonstrations remain in the sharing test harness.
+
+For an existing isolated enterprise database, run controlled enterprise provisioning before starting this revision. It adds policy and task rows without replacing existing snapshots or journals. No migration is required. Use the isolated startup commands with the desired comparison and simulation flags. Disable enterprise to restore the legacy workspace. An earlier binary may need its prior database inventory because it checks the exact enterprise context set on startup.

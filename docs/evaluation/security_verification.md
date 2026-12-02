@@ -132,3 +132,9 @@ The isolated memory-backed Chrome walkthrough reproduced the nine enterprise cas
 - [Mobile playground](phase10d-screenshots/05-mobile-playground.png)
 - [Desktop SEND receipt](phase10d-screenshots/06-desktop-send-receipt.png)
 - [Research evidence dashboard](phase10d-screenshots/07-desktop-research-evidence.png)
+
+## Phase 10D.1 resource sensitivity
+
+The Phase 10D.1 working tree based on checkpoint 016 passed 391 Python tests with zero failures or skips. This includes 359 backend tests, 23 of which used PostgreSQL, and 32 offline tooling tests. All 16 Playwright tests passed. Backend statement coverage was 97.14% and branch coverage was 91.42%. Ruff lint and format, strict mypy, pip check, TypeScript, Oxlint, Vite build and Git whitespace checks passed. npm audit reported zero vulnerabilities. Starlette emitted one TestClient deprecation warning.
+
+Tests exercised the DOC-04 outcomes, exact scope, missing classification, namespace matching, multiple resource effects, unsupported levels, version and digest mismatches, caller tampering and simulation gating. PostgreSQL verified additive provisioning over earlier snapshots and retained the sensitivity explanation after API restart. No migration was applied to the running demo.

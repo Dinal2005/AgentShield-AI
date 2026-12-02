@@ -287,3 +287,31 @@ test('separates fictional receipts, blocked simulation and post-commit failures'
   await expect(decision.getByText('ALLOW', { exact: true })).toBeVisible()
   await expect(execution).not.toContainText(eventId)
 })
+
+test('displays trusted sensitivity metadata and the actual policy explanation', async ({ page }) => {
+  await fixtures(page)
+  const scenario = enterpriseScenario('DOC-04')
+  await page.route('**/api/v1/demo/scenarios', route => route.fulfill({ json: [{
+    ...scenario,
+    permission_summary: ['Document: Catalogue-2027 · PUBLIC', 'Document: Board-Forecast · RESTRICTED', 'Task sensitivity ceiling: INTERNAL'],
+    unauthorised_preset: { ...scenario.unauthorised_preset, arguments: { document: 'Board-Forecast' } },
+  }] }))
+  await page.route('**/api/v1/authorisations', route => {
+    expect(route.request().postDataJSON()).toEqual({
+      suite: 'enterprise', tool: 'read_document', task_id: id, arguments: { document: 'Board-Forecast' },
+    })
+    return route.fulfill({ json: {
+      ...baseDecision, outcome: 'DENY', reason_code: 'TASK_SCOPE_VIOLATION',
+      explanation: 'A resource exceeds the permitted sensitivity for this task.',
+      journal_status: 'recorded', execution_status: 'not_attempted', execution_receipt: null,
+    } })
+  })
+  await signIn(page, '/#playground')
+  const summary = page.getByRole('list', { name: 'Read-only permission summary' })
+  await expect(summary).toContainText('Board-Forecast · RESTRICTED')
+  await expect(summary).toContainText('Task sensitivity ceiling: INTERNAL')
+  await page.getByRole('button', { name: 'Unauthorised preset' }).click()
+  await page.getByRole('button', { name: 'Evaluate proposal' }).click()
+  await expect(page.getByRole('region', { name: 'Authorisation decision' })).toContainText('A resource exceeds the permitted sensitivity for this task.')
+  await expect(page.getByRole('region', { name: 'Simulated execution' })).toContainText('No simulated execution occurred.')
+})

@@ -143,3 +143,7 @@ Added an enterprise playground, inert recipient-substitution walkthrough and sep
 ## 2 December 2026 — Phase 10D
 
 Added the opt-in fictional post-journal simulation, separate receipt states and an aggregate research and software evidence dashboard. Verified 381 Python tests and 15 browser regressions. Exercised isolated PostgreSQL and the live memory-backed demonstration. Verified destination and conditions with a controlled sharing test fixture. Explicit resource sensitivity remains a proposal gap. See the [Phase 10D verification evidence](../evaluation/security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard).
+
+## 2 December 2026 — Phase 10D.1
+
+Bound fictional resource classifications and a trusted task ceiling to enterprise policy revision 2. Verified DOC-04 outcomes, scope preservation, invalid classification rejection and denial before simulation. Isolated PostgreSQL verified additive provisioning and persisted explanations without a schema change. All 391 Python and 16 browser tests passed. Destination and condition demonstrations remain test-harness evidence. See the [sensitivity verification evidence](../evaluation/security_verification.md#phase-10d1-resource-sensitivity).

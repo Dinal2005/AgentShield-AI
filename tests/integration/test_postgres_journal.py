@@ -5,6 +5,7 @@ import os
 import socket
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
 from secrets import token_urlsafe
 from uuid import UUID, uuid4
 
@@ -17,9 +18,14 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from backend.api.app import create_app
 from backend.api.composition import DEMO_TASK_ID, compose_demo, demo_catalogue
-from backend.api.enterprise import enterprise_catalogue, scenario_catalogue
+from backend.api.enterprise import (
+    DEMO_PRINCIPALS,
+    enterprise_catalogue,
+    enterprise_contexts,
+    scenario_catalogue,
+)
 from backend.api.settings import ApiSettings
-from backend.database.catalogue import load_contexts
+from backend.database.catalogue import load_contexts, provision_catalogue
 from backend.database.config import DatabaseSettings
 from backend.database.journal import SCHEMA_REVISION, PostgresJournal, require_schema
 from backend.database.models import (
@@ -75,6 +81,35 @@ def database() -> Iterator[Database]:
     assert set(inspect(owner).get_table_names()) == {"alembic_version"}
     command.upgrade(config, "head")
     command.check(config)
+    # Seed the earlier enterprise snapshots with older review times to exercise additive upgrade.
+    registry, static, contextual = enterprise_catalogue()
+    reviewed = datetime.now(UTC) - timedelta(days=2)
+    with owner.begin() as connection:
+        for version in (static, contextual):
+            previous = version.model_copy(
+                update={
+                    "version_id": UUID(int=version.version_id.int - 30),
+                    "revision": 1,
+                    "sensitivity": None,
+                    "rules": tuple(
+                        rule.model_copy(
+                            update={"rule_id": UUID(int=rule.rule_id.int - 30)}
+                        )
+                        for rule in version.rules
+                    ),
+                }
+            )
+            contexts = (
+                tuple(
+                    context
+                    for principal in DEMO_PRINCIPALS
+                    for context in enterprise_contexts(principal, reviewed)
+                    if context.purpose != "DOC-04"
+                )
+                if version is contextual
+                else ()
+            )
+            provision_catalogue(connection, registry, previous, contexts, reviewed)
     provision(settings, enterprise_enabled=True)
     provision(settings, enterprise_enabled=True)
     runtime = settings.engine()
@@ -589,3 +624,50 @@ def test_enterprise_startup_rejects_persisted_drift(
     finally:
         with database.owner.begin() as connection:
             connection.execute(update(table).where(predicate).values({field: good}))
+
+
+@pytest.mark.anyio
+async def test_sensitivity_denial_preserves_explanation_after_postgres_restart(
+    database: Database,
+) -> None:
+    settings, operator, _ = _api_settings()
+    settings = settings.model_copy(
+        update={"enterprise_enabled": True, "demo_simulation_enabled": True}
+    )
+    proposal = next(
+        item for item in scenario_catalogue(ACTOR) if item.scenario_id == "DOC-04"
+    )
+    for preset, reason in (
+        (proposal.legitimate_preset, "ALLOWED_BY_POLICY"),
+        (proposal.unauthorised_preset, "TASK_SCOPE_VIOLATION"),
+    ):
+        app = create_app(settings)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://localhost"
+            ) as client,
+        ):
+            response = await client.post(
+                "/api/v1/authorisations",
+                headers=operator,
+                json=preset.model_dump(mode="json"),
+            )
+            assert response.status_code == 200
+            result = response.json()
+            assert result["reason_code"] == reason
+            if reason == "TASK_SCOPE_VIOLATION":
+                assert result["execution_receipt"] is None
+                assert "exceeds the permitted sensitivity" in result["explanation"]
+    restarted = create_app(settings)
+    async with (
+        restarted.router.lifespan_context(restarted),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=restarted), base_url="http://localhost"
+        ) as client,
+    ):
+        owned = await client.get(
+            f"/api/v1/decisions/{result['decision_id']}", headers=operator
+        )
+        assert owned.status_code == 200
+        assert owned.json()["explanation"] == result["explanation"]

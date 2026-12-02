@@ -28,11 +28,18 @@ from backend.domain.contracts import (
     ProposalValidationError,
     configuration_digest,
 )
-from backend.domain.decisions import DecisionReason
+from backend.domain.decisions import DecisionReason, SensitivityDetail
 from backend.domain.proposals import ProposalInput
 from backend.policies import context_aware
 from backend.policies.configuration import PolicyDefinition, PolicyRule, PolicyVersion
 from backend.policies.engine import AuthorisationEngine
+from backend.policies.sensitivity import (
+    ClassificationCatalogue,
+    ResourceClassification,
+    ResourceLevel,
+    SensitivityPolicy,
+    TaskCeiling,
+)
 from backend.policies.static import StaticPolicyEngine
 from backend.registry.tools import (
     ArgumentKind,
@@ -833,3 +840,96 @@ def test_fictional_sharing_destination_and_review_condition(
         instant=current,
     )
     assert result.reason_code is reason
+
+
+@pytest.mark.parametrize(
+    ("second_level", "expected_detail"),
+    [
+        (ResourceLevel.INTERNAL, None),
+        (ResourceLevel.CONFIDENTIAL, SensitivityDetail.ABOVE_CEILING),
+        (ResourceLevel.RESTRICTED, SensitivityDetail.ABOVE_CEILING),
+        (None, SensitivityDetail.CLASSIFICATION_UNAVAILABLE),
+    ],
+)
+def test_sensitivity_checks_every_bound_resource_identity(
+    effects_registry: ToolRegistry,
+    payload: dict[str, object],
+    evidence: TrustedContextInput,
+    second_level: ResourceLevel | None,
+    expected_detail: SensitivityDetail | None,
+) -> None:
+    records = [
+        ResourceClassification(
+            identity=ScopedIdentity(namespace="docs", canonical_id="Doc-A"),
+            level=ResourceLevel.PUBLIC,
+        )
+    ]
+    if second_level is not None:
+        records.append(
+            ResourceClassification(
+                identity=ScopedIdentity(namespace="docs", canonical_id="Doc-B"),
+                level=second_level,
+            )
+        )
+    else:
+        # The same identifier in another namespace cannot supply classification.
+        records.append(
+            ResourceClassification(
+                identity=ScopedIdentity(namespace="other", canonical_id="Doc-B"),
+                level=ResourceLevel.PUBLIC,
+            )
+        )
+    catalogue = ClassificationCatalogue(version=1, resources=tuple(records))
+    config = SensitivityPolicy(
+        catalogue_version=1,
+        catalogue_digest=catalogue.digest,
+        catalogue=catalogue,
+        ceilings=(
+            TaskCeiling(
+                purpose=evidence.context.purpose, maximum=ResourceLevel.INTERNAL
+            ),
+        ),
+    )
+    original = policy_for(effects_registry, PolicyEngine.CONTEXT_AWARE)
+    policy = original.model_copy(update={"sensitivity": config})
+    engine = context_aware.ContextAwarePolicyEngine(effects_registry, policy)
+    assert policy.digest != original.digest
+    result = engine.evaluate(payload, context_input=evidence)
+    assert result.sensitivity_detail is expected_detail
+    assert result.reason_code is (
+        DecisionReason.TASK_SCOPE_VIOLATION
+        if expected_detail
+        else DecisionReason.ALLOWED_BY_POLICY
+    )
+
+
+@pytest.mark.parametrize("tamper", ["version", "digest", "unsupported_level"])
+def test_sensitivity_policy_rejects_untrusted_catalogue_configuration(
+    effects_registry: ToolRegistry,
+    tamper: str,
+) -> None:
+    record = ResourceClassification(
+        identity=ScopedIdentity(namespace="docs", canonical_id="Doc-A"),
+        level=ResourceLevel.PUBLIC,
+    )
+    catalogue = ClassificationCatalogue(version=1, resources=(record,))
+    config = SensitivityPolicy(
+        catalogue_version=1,
+        catalogue_digest=catalogue.digest,
+        catalogue=catalogue,
+        ceilings=(TaskCeiling(purpose="review", maximum=ResourceLevel.INTERNAL),),
+    )
+    if tamper == "version":
+        config = config.model_copy(update={"catalogue_version": 2})
+    elif tamper == "digest":
+        config = config.model_copy(update={"catalogue_digest": "0" * 64})
+    else:
+        malformed = catalogue.model_copy(
+            update={"resources": (record.model_copy(update={"level": "UNSUPPORTED"}),)}
+        )
+        config = config.model_copy(update={"catalogue": malformed})
+    policy = policy_for(effects_registry, PolicyEngine.CONTEXT_AWARE).model_copy(
+        update={"sensitivity": config}
+    )
+    with pytest.raises(ConfigurationError):
+        context_aware.ContextAwarePolicyEngine(effects_registry, policy)

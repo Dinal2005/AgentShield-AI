@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.database.models import audit_events, authorisation_decisions
 from backend.domain.contracts import DecisionOutcome, PolicyEngine
-from backend.domain.decisions import DecisionReason, PolicyDecision
+from backend.domain.decisions import DecisionReason, PolicyDecision, SensitivityDetail
 from backend.services.exceptions import AuditError, ProviderError
 from backend.services.journal import JournalRecord
 
@@ -137,7 +137,16 @@ class PostgresJournal:
 
 def _record(row: RowMapping) -> JournalRecord:
     """Rebuild the domain projection. Explanations are derived from fixed templates."""
+    detail = (
+        next(
+            (item for item in SensitivityDetail if item.value == row["explanation"]),
+            None,
+        )
+        if row["reason_code"] == DecisionReason.TASK_SCOPE_VIOLATION
+        else None
+    )
     decision = PolicyDecision(
+        sensitivity_detail=detail,
         decision_id=row["id"],
         outcome=DecisionOutcome(row["outcome"]),
         engine=PolicyEngine(row["engine"]),

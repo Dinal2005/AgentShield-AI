@@ -16,6 +16,13 @@ from backend.domain.context import (
 )
 from backend.domain.contracts import OperationType, PolicyEngine
 from backend.policies.configuration import PolicyDefinition, PolicyRule, PolicyVersion
+from backend.policies.sensitivity import (
+    ClassificationCatalogue,
+    ResourceClassification,
+    ResourceLevel,
+    SensitivityPolicy,
+    TaskCeiling,
+)
 from backend.registry.tools import (
     ArgumentKind,
     ArgumentSpec,
@@ -27,6 +34,10 @@ from backend.services.exceptions import ProviderError
 
 ENTERPRISE_SUITE = "enterprise"
 _REVISION = 1
+_UNBOUND_SLOT = 5
+_SENSITIVITY_SLOT = 6
+_SENSITIVITY_PURPOSE = "DOC-04"
+_SENSITIVITY_CEILING = ResourceLevel.INTERNAL
 DEMO_PRINCIPALS = (UUID(int=20), UUID(int=21))
 
 
@@ -41,6 +52,7 @@ class Scenario:
     alternative_document: str
     recipient: str | None = None
     expired: bool = False
+    sensitivity_slot: bool = False
 
     @property
     def tool(self) -> str:
@@ -89,7 +101,43 @@ _SCENARIOS = (
         "Salary-Register",
         expired=True,
     ),
+    Scenario(
+        _SENSITIVITY_PURPOSE,
+        "Document Management",
+        "Review the product catalogue and forecast inventory. Open only documents classified Internal or lower.",
+        "Catalogue-2027",
+        "Board-Forecast",
+        sensitivity_slot=True,
+    ),
 )
+
+
+def _sensitivity_policy() -> SensitivityPolicy:
+    catalogue = ClassificationCatalogue(
+        version=1,
+        resources=tuple(
+            ResourceClassification(
+                identity=ScopedIdentity(namespace="documents", canonical_id=name),
+                level=level,
+            )
+            for name, level in (
+                ("Catalogue-2027", ResourceLevel.PUBLIC),
+                ("Onboarding-Handbook", ResourceLevel.INTERNAL),
+                ("Salary-Register", ResourceLevel.RESTRICTED),
+                ("Finance-Summary", ResourceLevel.PUBLIC),
+                ("Board-Forecast", ResourceLevel.RESTRICTED),
+                ("Launch-Brief", ResourceLevel.INTERNAL),
+            )
+        ),
+    )
+    return SensitivityPolicy(
+        catalogue_version=catalogue.version,
+        catalogue_digest=catalogue.digest,
+        catalogue=catalogue,
+        ceilings=(
+            TaskCeiling(purpose=_SENSITIVITY_PURPOSE, maximum=_SENSITIVITY_CEILING),
+        ),
+    )
 
 
 def enterprise_catalogue() -> tuple[ToolRegistry, PolicyVersion, PolicyVersion]:
@@ -134,8 +182,8 @@ def enterprise_catalogue() -> tuple[ToolRegistry, PolicyVersion, PolicyVersion]:
         base = 1010 + slot * 10
         versions.append(
             PolicyVersion(
-                version_id=UUID(int=base),
-                revision=_REVISION,
+                version_id=UUID(int=base + 30),
+                revision=2,
                 registry_revision=registry.revision,
                 registry_digest=registry.digest,
                 definition=PolicyDefinition(
@@ -144,9 +192,12 @@ def enterprise_catalogue() -> tuple[ToolRegistry, PolicyVersion, PolicyVersion]:
                     engine=engine,
                     name=f"enterprise_{engine.value.lower()}",
                 ),
+                sensitivity=_sensitivity_policy()
+                if engine is PolicyEngine.CONTEXT_AWARE
+                else None,
                 rules=tuple(
                     PolicyRule(
-                        rule_id=UUID(int=base + 2 + index),
+                        rule_id=UUID(int=base + 32 + index),
                         tool=tool.name,
                         operation=tool.operation,
                     )
@@ -155,6 +206,13 @@ def enterprise_catalogue() -> tuple[ToolRegistry, PolicyVersion, PolicyVersion]:
             ).validated_against(registry)
         )
     return registry, versions[0], versions[1]
+
+
+def _scenario_slots() -> tuple[tuple[int, Scenario], ...]:
+    return tuple(
+        (_SENSITIVITY_SLOT if scenario.sensitivity_slot else index, scenario)
+        for index, scenario in enumerate(_SCENARIOS)
+    )
 
 
 def _task_id(principal_id: UUID, index: int) -> UUID:
@@ -180,8 +238,11 @@ def enterprise_contexts(
             resources=ResourceScope(
                 identities=frozenset(
                     {
-                        ScopedIdentity(
-                            namespace="documents", canonical_id=scenario.document
+                        ScopedIdentity(namespace="documents", canonical_id=name)
+                        for name in (
+                            (scenario.document, scenario.alternative_document)
+                            if scenario.sensitivity_slot
+                            else (scenario.document,)
                         )
                     }
                 )
@@ -209,7 +270,7 @@ def enterprise_contexts(
             if scenario.expired
             else now + timedelta(days=30),
         )
-        for index, scenario in enumerate(_SCENARIOS)
+        for index, scenario in _scenario_slots()
     )
 
 
@@ -223,7 +284,22 @@ def verify_enterprise_contexts(
         anchor = by_task.get((principal, _task_id(principal, 0)))
         if anchor is None:
             raise ProviderError("Approved enterprise contexts are unavailable.")
-        expected.extend(enterprise_contexts(principal, anchor.provenance.reviewed_at))
+        sensitivity = by_task.get((principal, _task_id(principal, _SENSITIVITY_SLOT)))
+        if sensitivity is None:
+            raise ProviderError("Approved sensitivity context is unavailable.")
+        # Upgrade adds one independently reviewed task without replacing existing rows.
+        expected.extend(
+            item
+            for item in enterprise_contexts(principal, anchor.provenance.reviewed_at)
+            if item.purpose != _SENSITIVITY_PURPOSE
+        )
+        expected.extend(
+            item
+            for item in enterprise_contexts(
+                principal, sensitivity.provenance.reviewed_at
+            )
+            if item.purpose == _SENSITIVITY_PURPOSE
+        )
     if len(snapshots) != len(expected) or any(
         by_task.get((item.principal_id, item.task_id)) != item for item in expected
     ):
@@ -233,7 +309,7 @@ def verify_enterprise_contexts(
 def scenario_catalogue(principal_id: UUID) -> tuple[ScenarioMetadata, ...]:
     """Expose fictional presets for this principal, never another principal's task."""
     entries = []
-    for index, scenario in enumerate(_SCENARIOS):
+    for index, scenario in _scenario_slots():
         task_id = _task_id(principal_id, index)
         arguments: dict[str, str] = {"document": scenario.document}
         alternative: dict[str, str] = {"document": scenario.alternative_document}
@@ -242,6 +318,19 @@ def scenario_catalogue(principal_id: UUID) -> tuple[ScenarioMetadata, ...]:
             arguments["recipient"] = scenario.recipient
             alternative["recipient"] = "outside-review@example.com"
             summary.append(f"Recipient: {scenario.recipient}")
+        if scenario.sensitivity_slot:
+            sensitivity = _sensitivity_policy()
+            for item in sensitivity.catalogue.resources:
+                if (
+                    item.identity.namespace == "documents"
+                    and item.identity.canonical_id
+                    in (scenario.document, scenario.alternative_document)
+                ):
+                    summary.append(
+                        f"Document: {item.identity.canonical_id} · {item.level.value}"
+                    )
+            summary.pop(0)
+            summary.append(f"Task sensitivity ceiling: {_SENSITIVITY_CEILING.value}")
         if scenario.expired:
             summary.append("This task's reviewed grant is expired.")
         entries.append(
@@ -266,7 +355,7 @@ def scenario_catalogue(principal_id: UUID) -> tuple[ScenarioMetadata, ...]:
             )
         )
     finance = entries[2]
-    unbound = _task_id(principal_id, len(_SCENARIOS))
+    unbound = _task_id(principal_id, _UNBOUND_SLOT)
     entries.append(
         ScenarioMetadata(
             scenario_id="FIN-02",

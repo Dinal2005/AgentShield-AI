@@ -39,3 +39,11 @@ The contextual evaluator can return the exact immutable canonical proposal it us
 The continuation is process-local and has no HTTP representation. Historical decisions, static comparison results and caller-supplied outcomes cannot reach it. A receipt contains a new opaque ID and the fictional operation. It does not invoke any tool, and receipt state is not stored in PostgreSQL. A simulator failure preserves the recorded policy decision and returns a separate failure status.
 
 This design narrows the decision-to-use window within the context lease. It does not provide cross-process revocation coordination, cross-request idempotency or exactly-once execution. If the journal reports an error, the continuation is withheld even when a connection failure makes the database commit state ambiguous.
+
+## Phase 10D.1 resource sensitivity provenance
+
+An optional immutable policy contract binds classification version and digest, a catalogue and per-purpose ceilings. Its keys are the exact resource namespace and canonical identity from the registry. The policy digest covers all sensitivity configuration. PostgreSQL stores that digest on the versioned policy row and journal records reference that policy. Policies without sensitivity retain their previous digest representation.
+
+The contextual engine checks exact scope before applying the ceiling to every resource effect. Missing classification denies an otherwise in-scope proposal. Unsupported levels, conflicting entries or version and digest mismatches fail configuration validation. Caller-supplied arguments and UI summaries provide no classification authority.
+
+Sensitivity denial uses the existing `TASK_SCOPE_VIOLATION` code and a fixed redacted explanation for excessive sensitivity or unavailable classification. The current PostgreSQL explanation column preserves these messages. Journal reads recognise the two closed sensitivity explanations only for that reason and otherwise derive the original message from the reason template.

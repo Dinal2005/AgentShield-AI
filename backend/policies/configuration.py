@@ -17,6 +17,7 @@ from backend.domain.contracts import (
     UnsupportedToolError,
     configuration_digest,
 )
+from backend.policies.sensitivity import SensitivityPolicy
 from backend.registry.tools import ToolRegistry
 
 
@@ -44,10 +45,16 @@ class PolicyVersion(Contract):
     registry_revision: PositiveRevision
     registry_digest: Digest
     rules: tuple[PolicyRule, ...]
+    sensitivity: SensitivityPolicy | None = None
 
     @model_validator(mode="after")
     def validate_rules(self) -> Self:
         """Reject duplicate rule IDs and grant pairs."""
+        if (
+            self.sensitivity is not None
+            and self.definition.engine is not PolicyEngine.CONTEXT_AWARE
+        ):
+            raise ValueError("Only contextual policies can enforce sensitivity.")
         pairs = {(rule.tool, rule.operation) for rule in self.rules}
         identifiers = {rule.rule_id for rule in self.rules}
         if len(pairs) != len(self.rules) or len(identifiers) != len(self.rules):
@@ -83,6 +90,8 @@ class PolicyVersion(Contract):
     def digest(self) -> str:
         """Hash the version and rules using deterministic rule ordering."""
         payload = self.model_dump(mode="json")
+        if self.sensitivity is None:
+            payload.pop("sensitivity")
         rules = sorted(self.rules, key=lambda rule: (rule.tool, rule.operation))
         payload["rules"] = [rule.model_dump(mode="json") for rule in rules]
         return configuration_digest(payload)

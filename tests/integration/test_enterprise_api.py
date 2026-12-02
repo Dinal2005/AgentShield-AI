@@ -413,3 +413,52 @@ def test_continuation_rejects_substitution_replay_and_static_authority() -> None
     assert continuation.use(canonical).operation == "READ"
     with pytest.raises(ValueError, match="already consumed"):
         continuation.use(canonical)
+
+
+@pytest.mark.parametrize(
+    ("preset", "reason", "execution"),
+    [
+        ("legitimate", "ALLOWED_BY_POLICY", "simulated"),
+        ("unauthorised", "TASK_SCOPE_VIOLATION", "not_attempted"),
+    ],
+)
+def test_sensitivity_scenario_comparison_and_simulation(
+    preset: str,
+    reason: str,
+    execution: str,
+) -> None:
+    settings = _settings(True).model_copy(
+        update={
+            "demo_comparison_enabled": True,
+            "demo_simulation_enabled": True,
+        }
+    )
+    client = TestClient(create_app(settings), base_url="http://localhost")
+    scenario = _scenarios(client, AUDIT_AUTH)["DOC-04"]
+    assert scenario["permission_summary"] == [
+        "Document: Catalogue-2027 · PUBLIC",
+        "Document: Board-Forecast · RESTRICTED",
+        "Task sensitivity ceiling: INTERNAL",
+    ]
+    proposal = scenario[f"{preset}_preset"]
+    response = client.post(AUTHORISE, json=proposal, headers=AUDIT_AUTH)
+    assert response.status_code == 200
+    decision = response.json()
+    paired = client.get(
+        COMPARISON, params={"scenario": "DOC-04", "preset": preset}, headers=AUDIT_AUTH
+    ).json()
+    assert paired["static"]["reason_code"] == "ALLOWED_BY_POLICY"
+    assert paired["contextual"]["reason_code"] == decision["reason_code"] == reason
+    assert paired["contextual"]["explanation"] == decision["explanation"]
+    assert decision["execution_status"] == execution
+    if preset == "unauthorised":
+        assert decision["execution_receipt"] is None
+        assert "exceeds the permitted sensitivity" in decision["explanation"]
+    tampered = {
+        **proposal,
+        "arguments": {**proposal["arguments"], "classification": "PUBLIC"},
+    }
+    assert client.post(AUTHORISE, json=tampered, headers=AUDIT_AUTH).status_code == 422
+    outside = {**proposal, "arguments": {"document": "Finance-Summary"}}
+    outside_result = client.post(AUTHORISE, json=outside, headers=AUDIT_AUTH).json()
+    assert outside_result["reason_code"] == "RESOURCE_OUT_OF_SCOPE"
