@@ -1,7 +1,7 @@
 import { Activity, Boxes, FlaskConical, History as HistoryIcon, LayoutDashboard, ListChecks, LockKeyhole, LogOut, Menu, Scale, Server, ShieldCheck, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { cancelled, displayError, health, Session } from './api/client'
+import { cancelled, displayError, health, localSession, Session } from './api/client'
 import type { Decision, Tool } from './api/contracts'
 import { Research } from './research'
 import { Policies, System } from './information'
@@ -161,10 +161,13 @@ function Workspace({ session, tools, logout, status, refresh }: {
         <button type="button" ref={navToggle} className="icon-button mobile-toggle" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls="sidebar" onClick={() => setMobileOpen(value => !value)}>{mobileOpen ? <X size={22} /> : <Menu size={22} />}</button>
         <Activity size={17} className="desktop-only" aria-hidden="true" /><span>{current.page.name}</span>
       </div><div className="header-actions">
-        <Status status={status} /><span className="session-label"><LockKeyhole size={14} aria-hidden="true" /> Signed in</span>
+        <Status status={status} /><span className="session-label"><LockKeyhole size={14} aria-hidden="true" />{session.local ? 'Local demo · Operator' : 'Signed in'}</span>
         <button className="icon-button" title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={18} /></button>
       </div></header>
-      <main id="main-content" className="main" tabIndex={-1} ref={main}>{content[current.page.id]}</main>
+      <main id="main-content" className="main" tabIndex={-1} ref={main}>
+        {session.local && <p className="notice">Local demonstration mode · operator access</p>}
+        {content[current.page.id]}
+      </main>
     </div>
   </div>
 }
@@ -172,17 +175,20 @@ function Workspace({ session, tools, logout, status, refresh }: {
 export default function App() {
   const [active, setActive] = useState<{ session: Session; tools: Tool[] } | null>(null)
   const [expired, setExpired] = useState(false)
+  const [checkingLocal, setCheckingLocal] = useState(true)
+  const [logoutError, setLogoutError] = useState(false)
+  const attemptedLocal = useRef(false)
   const current = useRef<Session | null>(null)
   const { status, refresh } = useReadiness()
 
-  function close() {
+  const close = useCallback(() => {
     current.current?.close()
     current.current = null
     setActive(null)
     history.replaceState(null, '', location.pathname + location.search)
-  }
+  }, [])
 
-  async function authenticate(credential: string) {
+  const authenticate = useCallback(async (credential: string, local = false) => {
     if (current.current) return
     let verified = false
     const session = new Session(credential, invalid => {
@@ -190,7 +196,7 @@ export default function App() {
         close()
         setExpired(true)
       }
-    })
+    }, local)
     current.current = session
     try {
       const result = await session.tools(SUITE)
@@ -205,8 +211,32 @@ export default function App() {
       if (current.current === session) current.current = null
       throw failure
     }
+  }, [close, refresh])
+
+  useEffect(() => {
+    if (attemptedLocal.current) return
+    attemptedLocal.current = true
+    void localSession().then(async enabled => {
+      if (enabled) await authenticate('', true)
+    }).catch(() => {}).finally(() => setCheckingLocal(false))
+  }, [authenticate])
+
+  async function logout() {
+    if (active?.session.local) {
+      try {
+        if (!await localSession(true)) setLogoutError(true)
+      } catch {
+        setLogoutError(true)
+      }
+    }
+    setExpired(false)
+    close()
   }
 
-  if (!active) return <Login authenticate={authenticate} status={status} expired={expired} />
-  return <Workspace session={active.session} tools={active.tools} status={status} refresh={refresh} logout={() => { setExpired(false); close() }} />
+  if (checkingLocal && !active) return <main className="login"><p role="status">Checking local access…</p></main>
+  if (!active) return <>
+    {logoutError && <p className="notice" role="alert">Local session revocation could not be confirmed. It expires automatically.</p>}
+    <Login authenticate={authenticate} status={status} expired={expired} />
+  </>
+  return <Workspace session={active.session} tools={active.tools} status={status} refresh={refresh} logout={() => void logout()} />
 }

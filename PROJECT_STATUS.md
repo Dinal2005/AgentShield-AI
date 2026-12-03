@@ -4,6 +4,14 @@
 
 Phase 8E — Provisional evaluation evidence consolidated on 29 November 2026. The current approved title and research question remain in force. Eligibility recovery is paused unless new evidence becomes available. See the [evaluation evidence index](docs/evaluation/evaluation_evidence_index.md).
 
+## Phase 10F — Local assessor access and archive analytics
+
+Added a disabled-by-default, memory-only loopback assessor identity and aggregate published benchmark outcomes. The dashboard separates published flags, eligibility, fictional gateway decisions and software verification. AgentShield comparative research remains unverified. See the [archive analytics](docs/evaluation/published_archive_analytics.md).
+
+## Phase 10E — Final local software verification
+
+Checkpoint 017 passed fresh installation, automated verification and a live PostgreSQL demonstration. Recommend freezing local application features for assessor rehearsal. Comparative research remains unverified, and submission format, access, deadline and student assessment work remain open. See the [technical verification report](docs/submission/final_verification_report.md).
+
 ## Phase 10D.1 — Resource sensitivity alignment
 
 Enterprise policy revision 2 independently enforces reviewed sensitivity and exact resource scope in the fictional DOC-04 task. Additive provisioning uses the existing schema. The approved research question and provisional feasibility framing remain in force. See the [sensitivity verification evidence](docs/evaluation/security_verification.md#phase-10d1-resource-sensitivity).

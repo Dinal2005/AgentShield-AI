@@ -16,3 +16,7 @@ The pinned operational baseline is `65065adbe630619848412da29e05e467c379fc2c`. P
 ## Performance evidence
 
 The decision contract records engine duration in microseconds using a monotonic timer, including engine preparation and checks. Two individual contextual-engine durations are visible in the 26 November fictional PostgreSQL-backed demonstration: **265 µs** for Doc-A ALLOW and **85 µs** for Doc-Z DENY. They are one displayed observation each and provide no comparison between engines. This does not establish representative latency, transport or database timing, load tolerance, or throughput. No controlled latency or throughput distribution was found in the existing evidence and no new workload was run. Comparative performance targets remain **NOT_VERIFIED**. [ALLOW capture](phase6-screenshots/03-playground-allow.png), [DENY capture](phase6-screenshots/04-playground-deny.png), [engine design](../architecture/policy_engine_design.md), [timing protocol](../research/evaluation_protocol.md).
+
+## Phase 10E final software verification
+
+Checkpoint 017 was verified with 391 Python and 16 Chrome tests, zero failures or skips. A fresh isolated PostgreSQL walkthrough exercised eleven contextual and paired fictional proposals, receipt gating and persisted history and audit after API restart. These Phase 10E findings supplement the earlier frozen software results. [Final report](../submission/final_verification_report.md)

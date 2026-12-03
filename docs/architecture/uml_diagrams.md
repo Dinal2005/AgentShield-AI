@@ -7,13 +7,14 @@ Runtime diagrams describe the local implementation. Offline research nodes are e
 ```mermaid
 flowchart LR
     Caller[Authenticated caller] -->|Proposes action| Gateway[AgentShield API]
-    Gateway -->|Returns decision| Caller
+    Gateway -->|Returns decision and optional fictional receipt| Caller
     Reviewer[Authorised reviewer] -->|Provisions reviewed context| Control[Restricted provisioning workflow]
     Control -->|Trusted snapshots| Gateway
     Auditor[Auditor] -->|Reads redacted journal| Gateway
     Archive[Published archive] -->|Read-only source| Offline[Pending offline research harness]
     Researcher[Research team] --> Offline
     Dashboard[React dashboard] -->|Local runtime inspection| Gateway
+    Gateway -->|Acknowledged contextual ALLOW| Simulator[Inert receipt generator]
 ```
 
 ## 2. Component architecture
@@ -22,6 +23,9 @@ flowchart LR
 flowchart TD
     UI[React dashboard] --> API[FastAPI adapter]
     API --> Service[AuthorisationService]
+    API --> Compare[Auditor-only fictional comparison]
+    Compare --> Domain
+    Service --> Simulator[Optional post-journal receipt generator]
     Service --> Domain[Validation and policy domain]
     Service --> Local[Process-local identity, context and policy providers]
     Service --> SQL[PostgreSQL DecisionJournal]
@@ -94,6 +98,7 @@ sequenceDiagram
     participant Engine as Policy domain
     participant Context as Local ContextProvider lease
     participant Store as PostgreSQL journal
+    participant Sim as Inert simulator
     Caller->>API: Submit proposal
     API->>API: Verify bearer and validate JSON
     API->>Service: Authenticated proposal
@@ -102,9 +107,13 @@ sequenceDiagram
     Service->>Store: Begin and insert decision and audit
     alt Transaction commits
         Store-->>Service: Commit confirmed
+        opt Enabled enterprise contextual ALLOW
+            Service->>Sim: Consume exact proposal continuation once
+            Sim-->>Service: Fictional receipt or separate failure
+        end
         Service->>Context: Release local lease
         Service-->>API: DecisionResponse
-        API-->>Caller: 200 ALLOW or DENY
+        API-->>Caller: 200 decision and optional simulation status
     else Persistence failure
         Store-->>Service: Safe AuditError
         Service->>Context: Release local lease
@@ -139,7 +148,9 @@ flowchart TD
     H -->|No| I[DENY IDENTITY_UNRESOLVED]
     H -->|Yes| J{Resource, recipient and destination pass in order}
     J -->|No| K[DENY with first scope reason]
-    J -->|Yes| L[ALLOW ALLOWED_BY_POLICY]
+    J -->|Yes| S{All applicable sensitivity ceilings pass}
+    S -->|No| T[DENY TASK_SCOPE_VIOLATION]
+    S -->|Yes| L[ALLOW ALLOWED_BY_POLICY]
 ```
 
 ## 8. Operational database relationships
@@ -216,3 +227,33 @@ flowchart LR
     Labels --> Analysis
     Analysis --> Report[Approved aggregate reporting]
 ```
+
+
+## 12. Trusted context lifecycle
+
+```mermaid
+flowchart LR
+    Review[Controlled reviewed fixture] --> Snapshot[Immutable context revision and validity window]
+    Snapshot --> Load[Startup validation against approved policy and catalogue]
+    Load --> Lease[Resolve exact principal task and suite under local lease]
+    Lease --> Engine[Check time window and required trusted observations]
+    Engine --> Journal[Record decision and audit]
+    Journal --> Release[Release lease after acknowledgement and optional receipt]
+```
+
+The controlled provider supports process-local lifecycle state. Startup-loaded PostgreSQL snapshots are local to the API process. The simulation path consumes its continuation after journal acknowledgement inside that process.
+
+## 13. Implemented offline preparation
+
+```mermaid
+flowchart LR
+    ZIP[Published archive and pinned source cache] --> Extract[Parse recorded proposals without executing them]
+    Extract --> Screen[Check structural and historical evidence]
+    Screen --> Validate[Validate dispositions and reproducibility]
+    Validate --> Counts[Versioned non-sensitive aggregates]
+    Counts --> Dashboard[Research feasibility view]
+```
+
+The implemented preparation flow ends at validated outputs and aggregate evidence. The proposed paired workflow in section 11 remains unexecuted.
+
+Phase 10E reviewed these sources against the runtime, migration and offline modules. Mermaid CLI and a suitable installed project renderer were unavailable, so visual rendering remains unverified.

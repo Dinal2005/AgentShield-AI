@@ -19,3 +19,7 @@ npm --prefix frontend test -- --list
 ```
 
 To recreate historical backend and browser pass results use the isolated PostgreSQL and installed Chrome instructions in the [verification record](software_verification_summary.md). Phase 8E enumerated both suites, reran 32 research-tooling tests and regenerated the figures. It did not repeat a complete clean checkout, full benchmark reproduction, or human evidence review. Ignored raw/processed data, source cache and local Phase 8A.6 assessments require verified restoration. Charts reproduce from the checked aggregate JSON and requirements table without access to case data. The tracked bounded runner previously reproduced the approved tranche. The targeted Phase 8A.6 assessment remains a local review artifact rather than a fresh-checkout automated workflow.
+
+## Phase 10E independent setup rehearsal
+
+A new Python environment accepted the wheel-only lock. npm ci installed the frontend lock. A separate Compose database on loopback port 55434 was migrated and enterprise-provisioned twice before the real PostgreSQL browser run. The integration database on port 55433 exercised the additive upgrade. Both isolated services were stopped with volumes retained. The legacy demo remained available. [Assessor setup](../submission/artefact_setup_guide.md)

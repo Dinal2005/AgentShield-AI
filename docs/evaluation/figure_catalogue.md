@@ -13,3 +13,25 @@ Matplotlib 3.11.2 rendered the figures from checked aggregate counts and the con
 | 7 | Requirements statuses. Of 20 requirements, 16 were verified, two partially verified, two not verified and none not applicable. Scope is the local demonstrator and gated research requirements. | [PNG](figures/07-requirements-status.png), [PDF](figures/07-requirements-status.pdf) |
 
 Generate from the repository root with `.venv/bin/python -m experiments.plot_evaluation`. Use `--output` with a scratch directory for comparison. [Aggregate JSON](evaluation_counts.json), [requirements table](requirements_traceability.md), [reproduction details](reproducibility_summary.md).
+
+## Phase 10E demonstration captures
+
+These seven fictional PostgreSQL-backed software captures are separate from the historical academic figure pairs.
+
+| Page | Capture |
+| --- | --- |
+| Overview | [Session overview](phase10e-screenshots/01-overview.png) |
+| Authorisation Playground | [DOC-04 sensitivity denial](phase10e-screenshots/02-authorisation-playground.png) |
+| Decision History | [Owned decision after restart](phase10e-screenshots/03-decision-history.png) |
+| Audit Logs | [Persisted events](phase10e-screenshots/04-audit-logs.png) |
+| Policy Comparison | [Fictional matched inputs](phase10e-screenshots/05-policy-comparison.png) |
+| Research Evaluation | [Published aggregates and software evidence](phase10e-screenshots/06-research-evaluation.png) |
+| System Information | [Local health](phase10e-screenshots/07-system-information.png) |
+
+## Phase 10F local assessor captures
+
+- [Credential-free operator workspace](phase10f-screenshots/01-local-access.png)
+- [Published outcomes and fictional decisions](phase10f-screenshots/02-published-and-fictional-outcomes.png)
+- [Mobile research dashboard](phase10f-screenshots/03-mobile-research.png)
+
+These captures show fictional or non-sensitive aggregate evidence.

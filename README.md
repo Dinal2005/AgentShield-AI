@@ -182,3 +182,7 @@ Phase 8E consolidates the tested gateway and published-data feasibility evidence
 ## Primary reference
 
 Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer, M., and Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents*. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track. [NeurIPS proceedings](https://proceedings.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html).
+
+## Final local demonstration and assessor handover
+
+Phase 10E verified checkpoint 017 with clean dependency installs, isolated PostgreSQL and Chrome. For assessor startup and shutdown, see the [artefact setup guide](docs/submission/artefact_setup_guide.md) and [demonstration checklist](docs/submission/demonstration_checklist.md). The [final verification report](docs/submission/final_verification_report.md) records both software and research limits. Comparative AgentDojo effectiveness remains unverified. Final submission packaging awaits confirmation.

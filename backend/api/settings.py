@@ -1,9 +1,9 @@
 """Environment configuration for a loopback-only demonstrator."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, StringConstraints, field_validator
+from pydantic import Field, StringConstraints, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
@@ -29,6 +29,8 @@ class ApiSettings(BaseSettings):
     auditor_digest: Digest | None = Field(default=None, repr=False)
     cors_origins: tuple[str, ...] = ()
     storage: Literal["memory", "postgres"] = "memory"
+    local_demo_enabled: bool = False
+    local_demo_origin: str = "http://127.0.0.1:5173"
     enterprise_enabled: bool = False
     demo_comparison_enabled: bool = False
     demo_simulation_enabled: bool = False
@@ -51,3 +53,22 @@ class ApiSettings(BaseSettings):
             ):
                 raise ValueError("Only explicit loopback origins are supported.")
         return origins
+
+    @model_validator(mode="after")
+    def local_demo_boundary(self) -> Self:
+        """Require an isolated, same-origin, IPv4 loopback demo profile."""
+        if self.local_demo_enabled:
+            origin = urlsplit(self.local_demo_origin)
+            if (
+                self.host != "127.0.0.1"
+                or self.storage != "memory"
+                or self.cors_origins
+                or origin.scheme != "http"
+                or origin.hostname != "127.0.0.1"
+                or origin.port is None
+                or self.local_demo_origin != f"http://127.0.0.1:{origin.port}"
+            ):
+                raise ValueError(
+                    "Local demo requires memory storage, loopback and a same-origin dashboard."
+                )
+        return self

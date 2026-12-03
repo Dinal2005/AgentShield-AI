@@ -1,17 +1,18 @@
 {
-  "revision": "2dd714ca03e9e7a13fb77b156e47c1366277cec7",
-  "phase": "Phase 10D.1 working tree",
+  "revision": "db111592726d5a29b522fe70a968412b23ce215b",
+  "phase": "Phase 10F working tree",
   "baseline": "v1.0.0-software-baseline",
-  "backend": 359,
+  "backend": 371,
   "postgres": 23,
   "preparation": 11,
   "evidenceScreening": 21,
   "browser": 16,
-  "statementCoverage": 97.14,
-  "branchCoverage": 91.42,
+  "statementCoverage": 97.16,
+  "branchCoverage": 91.24,
   "requirements": {
     "verified": 16,
     "partial": 2,
     "pending": 2
-  }
+  },
+  "archiveAnalytics": 7
 }

@@ -12,6 +12,7 @@ from backend.api.comparison import ComparisonResult, ComparisonSelection, compar
 from backend.api.composition import DEMO_TASK_ID, Runtime
 from backend.api.enterprise import ENTERPRISE_SUITE, scenario_catalogue
 from backend.api.errors import auth_required, forbidden, not_found
+from backend.api.local_demo import COOKIE, LOCAL_GRANT, SESSION_SECONDS
 from backend.api.pagination import Page, Paginator
 from backend.api.schemas import (
     AuditMetadata,
@@ -24,7 +25,7 @@ from backend.api.schemas import (
     ToolMetadata,
     read_proposal,
 )
-from backend.api.security import AuthenticatedCaller, authenticate
+from backend.api.security import AuthenticatedCaller, authenticate, authenticate_grant
 
 _SECURITY = HTTPBearer(auto_error=False, scheme_name="LocalBearer")
 _AUTH_ERRORS: dict[int | str, dict[str, Any]] = {
@@ -84,6 +85,16 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
             HTTPAuthorizationCredentials | None, Security(_SECURITY)
         ],
     ) -> AuthenticatedCaller:
+        demo = runtime.local_demo
+        if demo is not None and not request.headers.getlist("authorization"):
+            token = request.cookies.get(COOKIE)
+            if token is not None:
+                demo.check_request(request)
+                if not demo.active(token):
+                    raise auth_required()
+                return authenticate_grant(
+                    LOCAL_GRANT, runtime.service.identities, runtime.service.clock()
+                )
         if (
             credentials is None
             or credentials.scheme.lower() != "bearer"
@@ -106,7 +117,9 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
     )
     def health() -> HealthResponse | Response:
         """Report process response and local readiness with minimal metadata."""
-        if not runtime.credentials.ready() or not runtime.journal.ready():
+        if (
+            runtime.local_demo is None and not runtime.credentials.ready()
+        ) or not runtime.journal.ready():
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return HealthResponse(status="ready")
 
@@ -165,7 +178,12 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
     ) -> DecisionResponse:
         """Evaluate a proposal. Both ALLOW and DENY are evaluated decisions."""
         data = await read_proposal(request, body_limit)
-        if not runtime.credentials.active(identity.grant):
+        if identity.grant == LOCAL_GRANT:
+            if runtime.local_demo is None or not runtime.local_demo.active(
+                request.cookies.get(COOKIE, "")
+            ):
+                raise auth_required()
+        elif not runtime.credentials.active(identity.grant):
             raise auth_required()
         identity.require_suite(data.suite, runtime.service.clock())
         simulate = (
@@ -254,6 +272,37 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
             """Compare both policies for one server-selected fictional proposal."""
             identity.require_suite(ENTERPRISE_SUITE, runtime.service.clock())
             return compare(runtime, identity, selection)
+
+    if (local_sessions := runtime.local_demo) is not None:
+
+        @api.post("/demo/session")
+        def open_local_session(request: Request) -> Response:
+            """Create a short-lived session with a dedicated non-auditor identity."""
+            local_sessions.check_request(request)
+            authenticate_grant(
+                LOCAL_GRANT, runtime.service.identities, runtime.service.clock()
+            )
+            response = JSONResponse({"mode": "local_demo"})
+            response.set_cookie(
+                COOKIE,
+                local_sessions.open(request.cookies.get(COOKIE, "")),
+                max_age=SESSION_SECONDS,
+                path="/api/v1",
+                httponly=True,
+                samesite="strict",
+            )
+            return response
+
+        @api.post("/demo/session/end")
+        def close_local_session(request: Request) -> Response:
+            """Revoke only the current local demonstration session."""
+            local_sessions.check_request(request)
+            local_sessions.close(request.cookies.get(COOKIE, ""))
+            response = Response(status_code=204)
+            response.delete_cookie(
+                COOKIE, path="/api/v1", httponly=True, samesite="strict"
+            )
+            return response
 
     root.include_router(api)
     return root

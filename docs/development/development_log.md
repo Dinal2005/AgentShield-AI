@@ -147,3 +147,11 @@ Added the opt-in fictional post-journal simulation, separate receipt states and 
 ## 2 December 2026 — Phase 10D.1
 
 Bound fictional resource classifications and a trusted task ceiling to enterprise policy revision 2. Verified DOC-04 outcomes, scope preservation, invalid classification rejection and denial before simulation. Isolated PostgreSQL verified additive provisioning and persisted explanations without a schema change. All 391 Python and 16 browser tests passed. Destination and condition demonstrations remain test-harness evidence. See the [sensitivity verification evidence](../evaluation/security_verification.md#phase-10d1-resource-sensitivity).
+
+## 2 December 2026 — Phase 10E
+
+Created the separately approved local checkpoint 017 for Phase 10D.1 and verified it as the Phase 10E baseline. Rebuilt the locked environments and verified 391 Python and 16 Chrome tests. Exercised the live enterprise profile against freshly provisioned isolated PostgreSQL and verified history and audit after restart. Reviewed source and diagrams, captured all seven pages, and prepared assessor instructions and proposal traceability. No application source fix was required. See the [final technical verification](../submission/final_verification_report.md).
+
+## 3 December 2026 — Phase 10F
+
+Added an opt-in memory-only loopback assessor session with a separate operator identity and server-managed expiry and revocation. Reconciled published AgentDojo record-level flags and tool distributions against the archive and repeated both aggregate exports byte for byte. Added separate dashboard sections for published evidence, fictional outcomes and software verification. Verified 410 Python tests and 16 browser regressions, plus a live credential-free Chrome walkthrough. No research cases or labels were created.

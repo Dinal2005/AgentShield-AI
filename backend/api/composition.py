@@ -9,6 +9,7 @@ from backend.api.enterprise import (
     enterprise_catalogue,
     enterprise_contexts,
 )
+from backend.api.local_demo import LOCAL_GRANT, LOCAL_PRINCIPAL, LocalDemoSessions
 from backend.api.schemas import PolicyMetadata, ToolMetadata
 from backend.api.security import BearerStore, CredentialGrant
 from backend.api.settings import ApiSettings
@@ -51,6 +52,7 @@ class Runtime:
     enterprise_enabled: bool = False
     demo_comparison_enabled: bool = False
     demo_simulation_enabled: bool = False
+    local_demo: LocalDemoSessions | None = None
 
 
 def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
@@ -85,9 +87,11 @@ def demo_catalogue() -> tuple[ToolRegistry, PolicyVersion]:
     return registry, version
 
 
-def demo_context(index: int, now: datetime, expires: datetime) -> TrustedTaskContext:
+def demo_context(
+    index: int, now: datetime, expires: datetime, *, local: bool = False
+) -> TrustedTaskContext:
     """Build one fictional principal's reviewed context."""
-    principal = DEMO_PRINCIPALS[index]
+    principal = LOCAL_PRINCIPAL if local else DEMO_PRINCIPALS[index]
     return TrustedTaskContext(
         context_id=UUID(int=40 + index),
         revision=1,
@@ -148,6 +152,20 @@ def compose_demo(
             if settings.enterprise_enabled:
                 for snapshot in enterprise_contexts(principal, now):
                     contexts.provision(snapshot)
+    local_demo = None
+    if settings.local_demo_enabled:
+        local_demo = LocalDemoSessions(settings.local_demo_origin)
+        identities[LOCAL_GRANT.handle] = VerifiedCaller(
+            principal_id=LOCAL_PRINCIPAL,
+            authority="local_assessor",
+            suites=suites,
+            valid_from=now,
+            expires_at=expires,
+        )
+        contexts.provision(demo_context(2, now, expires, local=True))
+        if settings.enterprise_enabled:
+            for snapshot in enterprise_contexts(LOCAL_PRINCIPAL, now):
+                contexts.provision(snapshot)
     if snapshots is not None:
         for snapshot in snapshots:
             contexts.provision(snapshot)
@@ -188,4 +206,5 @@ def compose_demo(
         settings.enterprise_enabled,
         settings.demo_comparison_enabled,
         settings.demo_simulation_enabled,
+        local_demo,
     )

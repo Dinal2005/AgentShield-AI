@@ -90,6 +90,13 @@ def authenticate(
     grant = store.resolve(token)
     if grant is None:
         raise auth_required()
+    return authenticate_grant(grant, identities, instant)
+
+
+def authenticate_grant(
+    grant: CredentialGrant, identities: IdentityProvider, instant: datetime
+) -> AuthenticatedCaller:
+    """Resolve trusted identity after transport-specific credential validation."""
     candidate = identities.resolve(grant.handle)
     if not isinstance(candidate, VerifiedCaller):
         raise auth_required()

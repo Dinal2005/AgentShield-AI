@@ -17,3 +17,7 @@ This review concerns the local decision gateway and its synthetic regression evi
 | Failure handling | Infrastructure error emits permission or leaks details | Redacted errors, no implicit storage or static-engine fallback and mandatory journal success | API and PostgreSQL fault evidence | Browser abort may leave a committed request, and retry is non-idempotent. |
 
 The prototype has no tool execution adapter. Demonstrated policy checks constrain proposals with provisioned context. Production deployment, formal verification and real-world attack prevention remain outside this evidence.
+
+## Phase 10E security review
+
+The final review checked revocation, ownership, context and classification provenance, scope, validated request fields, redacted explanations, acknowledged audit commits and local simulation replay protection. Defensive comparison integrity guards remain partly uncovered. Recorded limits include process-local authority, ambiguous transaction acknowledgement and non-durable receipts. Destination and verified conditions remain test-harness evidence. [Final verification](../submission/final_verification_report.md) · [Known limitations](../submission/known_limitations.md)

@@ -83,3 +83,19 @@ See the [enterprise guide](enterprise_demonstration.md#phase-10c-interactive-lab
 Use the Phase 10C isolated startup commands and add `AGENTSHIELD_DEMO_SIMULATION_ENABLED=true` to the API command. Sign in as auditor. Evaluate DOC-01's positive preset to observe a fictional READ receipt. Evaluate COM-01's positive preset to observe a fictional SEND receipt. Try the recipient substitution and verify the denied decision has no receipt. The comparison route remains decision-only. Open Research Evaluation to inspect aggregate feasibility and software verification in separate sections.
 
 The live workflow uses memory storage. To return to decision-only responses, restart the isolated API with simulation disabled. Stop the isolated browser and API processes separately from the legacy demonstration.
+
+## Phase 10F local assessor access
+
+Use a dedicated loopback, memory-backed API. Both the legacy bearer login and the separately privileged auditor credential remain available after signing out of the assessor session.
+
+```sh
+AGENTSHIELD_STORAGE=memory AGENTSHIELD_HOST=127.0.0.1 AGENTSHIELD_PORT=8017 \
+AGENTSHIELD_LOCAL_DEMO_ENABLED=true AGENTSHIELD_LOCAL_DEMO_ORIGIN=http://127.0.0.1:5180 \
+AGENTSHIELD_ENTERPRISE_ENABLED=true .venv/bin/python -m backend.api
+```
+
+```sh
+AGENTSHIELD_FRONTEND_API_ORIGIN=http://127.0.0.1:8017 npm --prefix frontend run dev -- --port 5180 --bypass-lock
+```
+
+Open `http://127.0.0.1:5180` using that exact origin. The assessor session has an independent operator principal. It cannot read the auditor feed or run the auditor comparison. To use the separately provisioned auditor, sign out and use the ordinary credential screen. Disable the local flag and restart the API to remove the session routes. Launch the PostgreSQL profile separately for the persistent assessor walkthrough. Stop only the isolated API and Vite processes with Ctrl+C.

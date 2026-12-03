@@ -46,9 +46,10 @@ const isHealth: Guard<Health> = (value): value is Health =>
 
 async function request<T>(
   path: string, guard: Guard<T>, signal: AbortSignal,
-  options: { credential?: string; proposal?: Proposal; readiness?: boolean } = {},
+  options: { credential?: string; proposal?: Proposal; readiness?: boolean; local?: boolean } = {},
 ): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' })
+  if (options.local) headers.set('X-AgentShield-Local', '1')
   if (options.credential) headers.set('Authorization', 'Bearer ' + options.credential)
   if (options.proposal) headers.set('Content-Type', 'application/json')
   let response: Response
@@ -58,7 +59,7 @@ async function request<T>(
       signal: AbortSignal.any([signal, timeout]), headers,
       method: options.proposal ? 'POST' : 'GET',
       body: options.proposal ? JSON.stringify(options.proposal) : undefined,
-      redirect: 'error', cache: 'no-store', credentials: 'omit',
+      redirect: 'error', cache: 'no-store', credentials: options.local ? 'same-origin' : 'omit',
     })
   } catch (error) {
     if (cancelled(error)) throw error
@@ -86,11 +87,24 @@ async function request<T>(
 
 export const health = (signal: AbortSignal) => request('/health', isHealth, signal, { readiness: true })
 
+export async function localSession(close = false): Promise<boolean> {
+  if (apiOrigin(import.meta.env.VITE_API_BASE_URL)) return false
+  const response = await fetch('/api/v1/demo/session' + (close ? '/end' : ''), {
+    method: 'POST', headers: { 'X-AgentShield-Local': '1' },
+    credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+    signal: AbortSignal.timeout(3000),
+  })
+  if (close) return response.status === 204
+  if (!response.ok) return false
+  const data: unknown = await response.json()
+  return object(data) && data.mode === 'local_demo'
+}
+
 export class Session {
   #controller = new AbortController()
   #credential: string
 
-  constructor(credential: string, private readonly expired: (session: Session) => void) {
+  constructor(credential: string, private readonly expired: (session: Session) => void, readonly local = false) {
     this.#credential = credential
   }
   close(): void {
@@ -102,7 +116,7 @@ export class Session {
     scope.throwIfAborted()
     try {
       return await request(path, guard, signal ? AbortSignal.any([scope, signal]) : scope, {
-        credential: this.#credential, proposal,
+        credential: this.#credential, proposal, local: this.local,
       })
     } catch (error) {
       if (error instanceof ApiError && error.status === 401 && !scope.aborted) this.expired(this)

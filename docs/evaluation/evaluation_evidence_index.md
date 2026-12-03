@@ -13,3 +13,16 @@ Phase 8E consolidates evidence on 29 November 2026. The original title and resea
 ## Phase 10D software evidence
 
 The [software snapshot](software_verification_snapshot.json) identifies the tested Phase 10D working tree and checkpoint 015 parent. The dashboard reads that snapshot separately from the historical [aggregate dataset counts](evaluation_counts.json). See the [security verification and demonstration captures](security_verification.md#phase-10d-simulated-execution-and-evidence-dashboard) and [requirements reassessment](requirements_traceability.md#phase-10d-reassessment). Simulation receipts and fictional comparisons are local software evidence. Research approval gates and feasibility findings remain open as documented.
+
+## Phase 10E assessor evidence
+
+- [Fresh verification and reproducibility](../submission/final_verification_report.md)
+- [Final screenshots](figure_catalogue.md#phase-10e-demonstration-captures)
+- [Proposal alignment and limitations](../submission/proposal_alignment.md)
+- [Versioned software snapshot](software_verification_snapshot.json)
+
+Historical figures and published aggregate counts remain independent of these fictional software checks.
+
+## Phase 10F published outcome analytics
+
+[Published archive analytics](published_archive_analytics.md) records source semantics, denominators and reproduction commands. The dashboard includes a separate aggregate summary of actual fictional decisions. No paired AgentDojo authorisation evaluation was performed.
