@@ -132,6 +132,10 @@ Recorded the five advisory unresolved responses without human verification. Revi
 
 Consolidated architecture, software verification and dataset feasibility evidence. Verified the four-ID overlap and recomputed unique-result linkage structurally. Recollected 305 backend and 12 frontend tests and reran 32 research-tooling cases. Prepared the evidence pack and seven figures. Checkpoint 012 was absent, so retained checkpoint 011 and the existing unstaged Phase 8A.6 documentation. See the [evidence index](../evaluation/evaluation_evidence_index.md).
 
+## 29 November 2026 — Phase 9B
+
+Prepared assessor setup, inventory, demonstration, readiness and verification documentation and student revision aids. Verified a fresh locked Python install, npm clean install, 305 PostgreSQL-enabled backend tests, 12 Chrome tests and 32 offline tooling tests. Reran the local fictional walkthrough with cursor pagination and reviewed ten existing captures. Checked Mermaid sources against implementation. Diagram rendering remains outstanding because a local renderer was unavailable. No changes to the software baseline or research artefacts. See the [technical verification report](../submission/final_verification_report.md).
+
 ## 2 December 2026 — Phase 10B
 
 Recorded the student's confirmation that the previous Amber restriction was removed and AI-assisted code generation was permitted. This was student-reported and not independently verified. Implemented the opt-in fictional enterprise catalogue, trusted contexts, paired policy snapshots and read-only scenario API. Verified 355 tests with isolated PostgreSQL, including restart persistence and transactional rollback. Preserved the running legacy demo, frozen tag and research artefacts. See the [enterprise demonstration notes](enterprise_demonstration.md) for the observed decisions and proposed inert executor.
@@ -159,3 +163,7 @@ Added an opt-in memory-only loopback assessor session with a separate operator i
 ## 8 December 2026 — Phase 10G
 
 Added the authenticated, metadata-only AgentDojo explorer, dataset charts and recorded fictional comparison. Verified independent index reproduction from both original archive copies and Phase 8A.2 outputs. Verified 430 Python and 18 browser tests and inspected the actual local index in Chrome. Left raw and processed research records outside Git and maintained auditor-only live comparison. See the [explorer evidence](../evaluation/dataset_explorer.md).
+
+## 8 December 2026 — Presentation cleanup
+
+Updated the README and clarified dashboard terminology without changing gateway logic or research evidence. Removed 17 regenerable cache directories. Retained the duplicate mobile screenshot because the two historical verification documents reference their respective copies. The full verification passed 430 Python tests and 18 Playwright tests. Live Chrome verified all eight pages and assessor access against an isolated runtime. The presentation instance and its local dataset index remain available.

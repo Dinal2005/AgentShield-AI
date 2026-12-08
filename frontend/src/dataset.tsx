@@ -34,10 +34,10 @@ function RecordDetails({ record, digest, close }: { record: DatasetRecord; diges
       <dt>AgentShield evaluation</dt><dd>Not evaluated</dd>
       <dt>Source archive SHA-256</dt><dd><code>{digest}</code></dd>
     </dl>
-    <h3>Phase 8A.2 proposal dispositions</h3>
+    <h3>Proposal eligibility screening</h3>
     {record.assessments.length ? <ul className="list">{record.assessments.map(row =>
       <li key={row.reason}>{row.proposals} {row.status} · <code>{row.reason}</code></li>
-    )}</ul> : <p>No proposals from this record were assessed in Phase 8A.2.</p>}
+    )}</ul> : <p>No proposals from this record were assessed.</p>}
     <p>Only recorded identifiers and tool names are shown. Published outcome flags are benchmark metadata.</p>
   </section>
 }
@@ -85,7 +85,7 @@ export function DatasetExplorer({ session }: { session: Session }) {
       <section className="panel">
         <h2>Matching records</h2>
         <p role="status">{format(result.matching_records)} of {format(result.total_records)} records · {format(result.matching_calls)} proposed calls in matching records</p>
-        <p>Eligibility filters match an assessed proposal within a record. Unassessed means the record has no Phase 8A.2 proposal disposition.</p>
+        <p>An eligibility filter matches records containing a proposal with that status. Unassessed records have no recorded proposal dispositions.</p>
         {result.items.length ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Dataset records">
           <table><thead><tr><th scope="col">Record</th><th scope="col">Suite / task</th><th scope="col">Pipeline</th><th scope="col">Cohort</th><th scope="col">Calls</th><th scope="col">Utility / security</th></tr></thead>
             <tbody>{result.items.map(row => <tr key={row.record_id}>

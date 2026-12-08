@@ -39,7 +39,7 @@ export function Policies({ session }: { session: Session }) {
       <p>A document read may satisfy the baseline tool permission. If the task grants access to Doc-A only, the context-aware engine can deny a proposal to read Doc-Z.</p>
       <p>Operational policy selection is controlled by the gateway. Comparative AgentDojo experimental results remain unverified.</p>
     </section>
-    <section className="panel"><h2>Live policy metadata</h2><p>First page for the demonstration suite. Requires auditor access.</p>
+    <section className="panel"><h2>Live policy metadata</h2><p>Policy versions available to auditors for the demonstration suite.</p>
       <Remote value={policies}>{data => data.items.length ? <ul className="simple-list">{data.items.map(item => <li key={item.policy_version}>
         <strong>{engineName(item.engine)}</strong><span>{item.active ? 'Active' : 'Inactive'} · revision {item.revision}</span><code>{item.policy_version}</code>
       </li>)}</ul> : <p className="notice">No policy metadata was returned.</p>}</Remote>
@@ -49,7 +49,7 @@ export function Policies({ session }: { session: Session }) {
 
 export function System({ connectivity, refresh, local }: { connectivity: string; refresh: () => void; local: boolean }) {
   return <>
-    <Heading title="System information" description="Inspect local connectivity and the documented gateway architecture." action={<button className="secondary" onClick={refresh}>Refresh status</button>} />
+    <Heading title="System information" description="Check gateway readiness, storage and deployment details." action={<button className="secondary" onClick={refresh}>Refresh status</button>} />
     <section className="panel"><h2>Runtime verification</h2><dl className="details"><dt>Gateway readiness</dt><dd role="status">{connectivity}</dd><dt>Persistence mode</dt><dd>{local ? 'Memory-backed local assessor session' : 'Unavailable through the public health contract.'}</dd></dl></section>
     <div className="split">
       <section className="panel"><Layers3 className="accent" aria-hidden="true" /><h2>Application architecture</h2><ul className="list">
@@ -57,6 +57,6 @@ export function System({ connectivity, refresh, local }: { connectivity: string;
       </ul></section>
       <section className="panel"><Database className="accent" aria-hidden="true" /><h2>Documented persistence</h2><p>The local PostgreSQL 16 profile uses SQLAlchemy and Alembic for transactional decision and audit storage.</p></section>
     </div>
-    <section className="panel"><BookOpen className="accent" aria-hidden="true" /><h2>Demonstration scope</h2><p>Published archive analytics, dataset feasibility analysis and local software verification are complete. Comparative AgentDojo experiments remain unverified.</p></section>
+    <section className="panel"><BookOpen className="accent" aria-hidden="true" /><h2>Demonstration scope</h2><p>Published archive analytics, dataset feasibility analysis and local software verification are complete. Comparative AgentDojo effectiveness remains unverified.</p></section>
   </>
 }

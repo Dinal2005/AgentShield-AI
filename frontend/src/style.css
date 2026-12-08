@@ -186,8 +186,6 @@ details.panel > p, details.panel > button { margin-top: 10px; }
 
 .evidence-split { margin-top: 16px; }
 .evidence-count { display: contents; }
-.evidence-bar { display: flex; overflow: hidden; height: 10px; margin: 16px 0; border-radius: 5px; background: #627594; }
-.evidence-bar > span { background: var(--blue); }
 
 .dataset-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
 .dataset-filters select { width: 100%; min-width: 0; }

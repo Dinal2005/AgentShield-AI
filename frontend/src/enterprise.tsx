@@ -130,7 +130,7 @@ function ExecutionResult({ decision }: { decision: Decision }) {
     <h2>Simulated execution</h2>
     <p>{text}</p>
     <dl className="details">
-      <dt>Decision and audit</dt><dd>Recorded by the configured journal.</dd>
+      <dt>Decision and audit</dt><dd>Decision and audit event recorded.</dd>
       {decision.execution_receipt && <>
         <dt>Fictional operation</dt><dd>{decision.execution_receipt.operation}</dd>
         <dt>Receipt ID</dt><dd><code>{decision.execution_receipt.receipt_id}</code></dd>
@@ -146,7 +146,7 @@ export function EnterprisePlayground({ session, tools, record }: {
 }) {
   return <Catalogue session={session} disabled={<Playground session={session} tools={tools} record={record} />}>
     {scenarios => <>
-      <Heading title="Enterprise security laboratory" description="Evaluate fictional tool proposals using the contextual gateway. The gateway only returns a decision." />
+      <Heading title="Enterprise security laboratory" description="Evaluate fictional tool proposals against the context-aware policy. An allowed proposal can produce a simulated receipt." />
       <ScenarioPicker scenarios={scenarios}>{scenario =>
         <Editor key={scenario.scenario_id} scenario={scenario} session={session} record={record} />}
       </ScenarioPicker>

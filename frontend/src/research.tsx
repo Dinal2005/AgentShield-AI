@@ -129,7 +129,7 @@ export function Research() {
     <FictionalOutcomes />
     <section className="panel">
       <h2>Software verification</h2>
-      <p>Frozen baseline <code>{software.baseline}</code>. Latest verified evidence: {software.phase}, based on <code>{software.revision.slice(0, 7)}</code>.</p>
+      <p>Results from local software verification. PostgreSQL integration tests are included in the backend total.</p>
       <div className="split evidence-split">
         <section><h3>Test inventory</h3><Counts entries={[
           ['Backend tests', software.backend], ['Included PostgreSQL integration tests', software.postgres],
@@ -148,7 +148,7 @@ export function Research() {
     </section>
     <section className="panel">
       <h2>Research limitations</h2>
-      <p>Comparative AgentDojo effectiveness and controlled performance evaluation remain unverified. Enterprise scenarios are fictional functional software demonstrations. The feasibility-focused research alternative remains provisional pending supervisor acceptance.</p>
+      <p>Comparative AgentDojo effectiveness and controlled performance evaluation remain unverified. Enterprise scenarios are fictional software demonstrations. The feasibility-focused research alternative remains provisional pending supervisor acceptance.</p>
     </section>
   </>
 }

@@ -56,12 +56,12 @@ export function Overview({ session, tools, decisions, connectivity, refresh }: {
       <section className="panel"><div className="panel-head"><h2>Recent decisions</h2><a href="#history">View history <ArrowRight size={15} /></a></div>
         <SessionTable decisions={decisions.slice(0, 5)} /></section>
       <section className="panel"><div className="panel-head"><h2>Tool registry</h2><Boxes size={19} aria-hidden="true" /></div>
-        <p>Registry metadata verified at sign-in for the demonstration suite.</p>
+        <p>Tools available in the demonstration suite.</p>
         {tools.length ? <ul className="simple-list">{tools.map(item => <li key={item.suite + ':' + item.tool}><code>{item.tool}</code><span>{item.suite} · revision {item.registry_revision} · {item.source}</span></li>)}</ul> : <p className="notice">No tools were returned for this suite.</p>}
       </section>
     </div>
     <section className="panel"><div className="panel-head"><h2>Recent audit activity</h2><a href="#audit">View audit logs <ArrowRight size={15} /></a></div>
-      <p>First page of up to three events available to your credential.</p>
+      <p>Up to three audit events for your account.</p>
       <Remote value={audit}>{data => data.items.length ? <ul className="simple-list">{data.items.map(event =>
         <li key={event.event_id}><a href={'#history/' + event.decision_id}><code>{event.event_type}</code></a><span>{utc(event.occurred_at)}</span></li>
       )}</ul> : <p className="notice">No audit events were returned.</p>}</Remote>
@@ -133,7 +133,7 @@ export function Playground({ session, tools, record }: { session: Session; tools
   }
 
   return <>
-    <Heading title="Authorisation playground" description="Evaluate a synthetic tool proposal. The gateway returns a decision without executing the action." />
+    <Heading title="Authorisation playground" description="Evaluate a fictional tool proposal. The gateway does not execute the action." />
     <div className="split">
       <section className="panel"><h2>Tool proposal</h2>
         <form className="form" noValidate onSubmit={submit}>
@@ -203,7 +203,7 @@ export function Audit({ session, decisions }: { session: Session; decisions: Dec
   }, [cursor, refresh, session])
   const value = useRemote(load)
   return <>
-    <Heading title="Audit logs" description="Review decision events available to your auditor credential and principal." action={<button className="secondary" onClick={() => { setCursor(null); setRefresh(index => index + 1) }}>Reload first page</button>} />
+    <Heading title="Audit logs" description="Review audit events recorded for your auditor account." action={<button className="secondary" onClick={() => { setCursor(null); setRefresh(index => index + 1) }}>Reload first page</button>} />
     <section className="panel"><h2>Decision events</h2><p>Up to eight events on the current page. Decision details are shown when the API permits retrieval.</p>
       {value.state === 'error' && value.forbidden
         ? <><p className="notice" role="alert">Access restricted. Auditor credentials are required for the audit journal.</p><h3>Your session decisions</h3><SessionTable decisions={decisions} /></>
