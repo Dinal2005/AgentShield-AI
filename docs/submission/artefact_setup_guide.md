@@ -110,3 +110,24 @@ cmp docs/evaluation/fictional_outcomes.json .venv/fictional-outcomes.json
 ```
 
 See [published analytics and denominators](../evaluation/published_archive_analytics.md).
+
+## Optional dataset explorer
+
+For authorised local use, generate the metadata index from the verified ZIP and preserved Phase 8A.2 outputs using the [explorer instructions](../evaluation/dataset_explorer.md#reconcile-and-reproduce). Add `AGENTSHIELD_DATASET_INDEX=datasets/processed/phase10g/index.json` to the intended API launch environment. Open **AgentDojo Dataset Explorer** after sign-in. Leave the index outside the submission copy unless its distribution has been confirmed. Without a configured index, the explorer reports that it is unavailable and the aggregate Research Evaluation page still works.
+
+To start the final password-free presentation with the optional index, run the following in separate terminals from the repository root after generating the index:
+
+```sh
+AGENTSHIELD_STORAGE=memory AGENTSHIELD_HOST=127.0.0.1 AGENTSHIELD_PORT=8017 \
+AGENTSHIELD_LOCAL_DEMO_ENABLED=true AGENTSHIELD_LOCAL_DEMO_ORIGIN=http://127.0.0.1:5180 \
+AGENTSHIELD_CORS_ORIGINS='[]' AGENTSHIELD_ENTERPRISE_ENABLED=true \
+AGENTSHIELD_DEMO_SIMULATION_ENABLED=true AGENTSHIELD_DEMO_COMPARISON_ENABLED=false \
+AGENTSHIELD_DATASET_INDEX=datasets/processed/phase10g/index.json .venv/bin/python -m backend.api
+```
+
+```sh
+AGENTSHIELD_FRONTEND_API_ORIGIN=http://127.0.0.1:8017 VITE_API_BASE_URL='' \
+npm --prefix frontend run dev -- --port 5180 --bypass-lock
+```
+
+Open `http://127.0.0.1:5180`. Use Ctrl+C in both terminals to stop this pair. The memory-backed instance does not use the existing PostgreSQL database. Live policy comparison remains outside the password-free profile. The recorded fictional comparison is available to the local operator.

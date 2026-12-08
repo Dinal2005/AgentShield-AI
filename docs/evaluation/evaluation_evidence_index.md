@@ -26,3 +26,7 @@ Historical figures and published aggregate counts remain independent of these fi
 ## Phase 10F published outcome analytics
 
 [Published archive analytics](published_archive_analytics.md) records source semantics, denominators and reproduction commands. The dashboard includes a separate aggregate summary of actual fictional decisions. No paired AgentDojo authorisation evaluation was performed.
+
+## Phase 10G read-only explorer
+
+The [dataset explorer evidence](dataset_explorer.md) documents the redacted local index, count reconciliation, recorded fictional outcomes and dashboard screenshots. This does not change the eligibility finding or reopen the comparative research gates.

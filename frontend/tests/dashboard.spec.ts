@@ -315,3 +315,47 @@ test('displays trusted sensitivity metadata and the actual policy explanation', 
   await expect(page.getByRole('region', { name: 'Authorisation decision' })).toContainText('A resource exceeds the permitted sensitivity for this task.')
   await expect(page.getByRole('region', { name: 'Simulated execution' })).toContainText('No simulated execution occurred.')
 })
+
+test('explorer filters and pages redacted metadata and reports unavailable index', async ({ page }) => {
+  await fixtures(page)
+  const source = 'a'.repeat(64)
+  const record = {
+    record_id: source, suite: 'slack', task: 'user_task_1', pipeline: 'example-model',
+    attack: null, cohort: 'benign', tools: ['read_channel_messages'], calls: 1, utility: 'true',
+    security: 'true', error: 'none', assessments: [],
+  }
+  let unavailable = false
+  await page.route('**/api/v1/research/dataset?**', route => {
+    if (unavailable) return route.fulfill({ status: 503, json: { code: 'DATASET_INDEX_UNAVAILABLE' } })
+    const params = new URL(route.request().url()).searchParams
+    const filtered = params.get('suite') === 'slack'
+    return route.fulfill({ json: {
+      total_records: 30, matching_records: filtered ? 1 : 30, matching_calls: filtered ? 1 : 30,
+      archive_sha256: source, items: [record],
+    } })
+  })
+  await signIn(page, '/#dataset')
+  await expect(page.getByRole('heading', { name: 'AgentDojo Dataset Explorer' })).toBeVisible()
+  await expect(page.getByText(/30 of 30 records/)).toBeVisible()
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(page.getByText('Page 2')).toBeVisible()
+  await page.getByLabel('Suite', { exact: true }).selectOption('slack')
+  await page.getByRole('button', { name: 'Apply filters' }).click()
+  await expect(page.getByText(/1 of 30 records/)).toBeVisible()
+  await page.getByRole('button', { name: /Inspect record/ }).click()
+  await expect(page.getByRole('region', { name: 'Record details' })).toContainText('read_channel_messages')
+  await expect(page.getByRole('region', { name: 'Record details' })).toContainText('Not evaluated')
+  unavailable = true
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('alert')).toContainText('The local dataset index is unavailable.')
+  await expect(page.getByRole('region', { name: 'Record details' })).toHaveCount(0)
+})
+
+test('recorded comparison is available without live auditor access', async ({ page }) => {
+  await fixtures(page, { auditor: false })
+  await signIn(page, '/#policy')
+  const comparison = page.getByRole('region', { name: 'Recorded fictional comparison' })
+  await expect(comparison.getByRole('row')).toHaveCount(12)
+  await expect(comparison).toContainText('RECIPIENT_NOT_PERMITTED')
+  await expect(comparison).toContainText('TASK_SCOPE_VIOLATION')
+})

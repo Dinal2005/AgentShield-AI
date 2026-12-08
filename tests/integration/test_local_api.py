@@ -120,6 +120,7 @@ async def test_health_and_openapi(settings: ApiSettings) -> None:
         schema = (await client.get("/openapi.json")).json()
         assert set(schema["paths"]) == {
             "/health",
+            "/api/v1/research/dataset",
             "/api/v1/tools",
             "/api/v1/policies",
             POST,

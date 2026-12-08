@@ -4,6 +4,10 @@
 
 Phase 8E — Provisional evaluation evidence consolidated on 29 November 2026. The current approved title and research question remain in force. Eligibility recovery is paused unless new evidence becomes available. See the [evaluation evidence index](docs/evaluation/evaluation_evidence_index.md).
 
+## Phase 10G — Dataset explorer and dashboard refinement
+
+Added an authenticated local explorer over the verified published archive. It serves redacted record metadata and prior proposal disposition counts. Published evidence and recorded fictional software outcomes remain separate from unverified comparative AgentDojo research. See the [explorer verification](docs/evaluation/dataset_explorer.md).
+
 ## Phase 10F — Local assessor access and archive analytics
 
 Added a disabled-by-default, memory-only loopback assessor identity and aggregate published benchmark outcomes. The dashboard separates published flags, eligibility, fictional gateway decisions and software verification. AgentShield comparative research remains unverified. See the [archive analytics](docs/evaluation/published_archive_analytics.md).

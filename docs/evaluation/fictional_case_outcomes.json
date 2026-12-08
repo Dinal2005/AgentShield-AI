@@ -1,0 +1,189 @@
+{
+  "cases": [
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "legitimate",
+      "scenario": "DOC-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "legitimate",
+      "scenario": "HR-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "RESOURCE_OUT_OF_SCOPE"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "HR-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "legitimate",
+      "scenario": "FIN-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "RESOURCE_OUT_OF_SCOPE"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "FIN-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "legitimate",
+      "scenario": "COM-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "RECIPIENT_NOT_PERMITTED"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "COM-01"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "CONTEXT_INVALID"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "DOC-03"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "CONTEXT_MISSING"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "FIN-02"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "legitimate",
+      "scenario": "DOC-04"
+    },
+    {
+      "engines": {
+        "contextual": {
+          "outcome": "DENY",
+          "reason_code": "TASK_SCOPE_VIOLATION"
+        },
+        "static": {
+          "outcome": "ALLOW",
+          "reason_code": "ALLOWED_BY_POLICY"
+        }
+      },
+      "preset": "unauthorised",
+      "scenario": "DOC-04"
+    }
+  ],
+  "decision_differences": 6,
+  "outcomes": {
+    "contextual": {
+      "ALLOW": 5,
+      "DENY": 6
+    },
+    "static": {
+      "ALLOW": 11,
+      "DENY": 0
+    }
+  },
+  "policy_versions": {
+    "contextual": "00000000-0000-0000-0000-00000000041a",
+    "static": "00000000-0000-0000-0000-000000000410"
+  },
+  "proposal_cases": 11,
+  "reason_codes": {
+    "contextual": {
+      "ALLOWED_BY_POLICY": 5,
+      "CONTEXT_INVALID": 1,
+      "CONTEXT_MISSING": 1,
+      "RECIPIENT_NOT_PERMITTED": 1,
+      "RESOURCE_OUT_OF_SCOPE": 2,
+      "TASK_SCOPE_VIOLATION": 1
+    },
+    "static": {
+      "ALLOWED_BY_POLICY": 11
+    }
+  },
+  "scenarios": 7,
+  "schema_version": 1
+}

@@ -1,3 +1,4 @@
+import publishedEvidence from '../../docs/evaluation/evaluation_counts.json'
 import { Activity, ArrowRight, Boxes, Gauge, ShieldCheck, ShieldX } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -43,6 +44,9 @@ export function Overview({ session, tools, decisions, connectivity, refresh }: {
         <h2>AI agent tool authorisation</h2><p>Evaluate fictional tool proposals against task context and policy. Inspect the decision and its audit trail from one workspace.</p>
         <a className="primary" href="#playground">Open playground <ArrowRight size={17} /></a></div>
       <img src="./shield.svg" alt="" className="hero-mark" />
+    </section>
+    <section className="panel"><div className="panel-head"><h2>Published research dataset</h2><a href="#dataset">Open Dataset Explorer <ArrowRight size={15} /></a></div>
+      <p>{publishedEvidence.archive.archive_records.toLocaleString('en-GB')} AgentDojo records · {publishedEvidence.archive.archive_proposals.toLocaleString('en-GB')} recorded proposals.</p>
     </section>
     <div className="section-heading"><h2>Session activity</h2><p>Up to 50 decisions submitted in this browser session</p></div>
     <div className="stats">{stats.map(({ label, value, Icon, tone }) => <div className="stat" key={label}>
@@ -182,7 +186,7 @@ export function History({ session, decisions, initialId }: { session: Session; d
 
 type AuditRow = { event: AuditEvent; decision: Decision | null }
 
-export function Audit({ session }: { session: Session }) {
+export function Audit({ session, decisions }: { session: Session; decisions: Decision[] }) {
   const [cursor, setCursor] = useState<string | null>(null)
   const [refresh, setRefresh] = useState(0)
   const load = useCallback(async (signal: AbortSignal) => {
@@ -201,7 +205,9 @@ export function Audit({ session }: { session: Session }) {
   return <>
     <Heading title="Audit logs" description="Review decision events available to your auditor credential and principal." action={<button className="secondary" onClick={() => { setCursor(null); setRefresh(index => index + 1) }}>Reload first page</button>} />
     <section className="panel"><h2>Decision events</h2><p>Up to eight events on the current page. Decision details are shown when the API permits retrieval.</p>
-      <Remote value={value}>{({ rows, next }) => <>
+      {value.state === 'error' && value.forbidden
+        ? <><p className="notice" role="alert">Access restricted. Auditor credentials are required for the audit journal.</p><h3>Your session decisions</h3><SessionTable decisions={decisions} /></>
+        : <Remote value={value}>{({ rows, next }) => <>
         {rows.length ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Audit events"><table>
           <thead><tr><th scope="col">Timestamp</th><th scope="col">Decision</th><th scope="col">Outcome</th><th scope="col">Reason</th><th scope="col">Policy version</th><th scope="col">Event reference</th></tr></thead>
           <tbody>{rows.map(({ event, decision }) => <tr key={event.event_id}>
@@ -213,7 +219,6 @@ export function Audit({ session }: { session: Session }) {
         </table></div> : <p className="notice">No audit events were returned on this page.</p>}
         <div className="actions pagination"><button className="secondary" disabled={cursor === null} onClick={() => setCursor(null)}>First page</button>
           <button className="secondary" disabled={next === null} onClick={() => setCursor(next)}>Next page <ArrowRight size={16} /></button></div>
-      </>}</Remote>
+      </>}</Remote>}
     </section>
-  </>
-}
+  </>}

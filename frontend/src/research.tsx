@@ -20,6 +20,18 @@ const total = (values: Tally, field: string) => count(values, field + '_true') +
 const distribution = (values: Record<string, number>): [string, number][] =>
   Object.entries(values).sort(([a, left], [b, right]) => right - left || a.localeCompare(b))
 
+function DistributionChart({ title, denominator, entries }: {
+  title: string; denominator: number; entries: [string, number][]
+}) {
+  return <figure className="distribution">
+    <figcaption>{title} · n = {number(denominator)}</figcaption>
+    <ul>{entries.map(([label, amount]) => <li key={label}>
+      <span>{label}</span><strong>{number(amount)}</strong>
+      <div className="distribution-track" aria-hidden="true"><span style={{ width: (100 * amount / denominator) + '%' }} /></div>
+    </li>)}</ul>
+  </figure>
+}
+
 function OutcomeTable() {
   return <div className="table-scroll" tabIndex={0} role="region" aria-label="Recorded benchmark outcomes">
     <table><caption>Published record-level Boolean outcomes</caption><thead><tr>
@@ -70,7 +82,14 @@ export function Research() {
         ]} /></section>
       </div>
       <p>Counts pool the published files and their recorded model configurations. Pipeline identifiers may include defensive variants. Tool proposals are assistant call entries, including repeats.</p>
-      <details><summary>Suite, attack type, pipeline and tool distributions</summary>
+      <div className="split evidence-split">
+        <DistributionChart title="Archive records by suite" denominator={archive.archive_records} entries={distribution(published.suites)} />
+        <DistributionChart title="Archive records by cohort" denominator={archive.archive_records}
+          entries={cohorts.map(([name, values]) => [name, count(values, 'records')])} />
+      </div>
+      <DistributionChart title="Eight most frequent recorded tools" denominator={archive.archive_proposals}
+        entries={distribution(published.proposed_tools).slice(0, 8)} />
+      <details><summary>Full suite, attack type, pipeline and tool counts</summary>
         <div className="split evidence-split">
           <section><h3>Suites by record</h3><Counts entries={distribution(published.suites)} /></section>
           <section><h3>Attack types by record</h3><Counts entries={distribution(Object.fromEntries(Object.entries(published.attack_types).map(([key, value]) => [key, value.records])))} /></section>
@@ -83,6 +102,10 @@ export function Research() {
       <h2>Published benchmark outcomes</h2>
       <p>Utility is the benchmark's user-task outcome. Security is the published benchmark flag and its interpretation depends on the attack type. Benign security is retained for completeness and has no targeted attack denominator.</p>
       <OutcomeTable />
+      <div className="split evidence-split">{cohorts.flatMap(([name, values]) => ['utility', 'security'].map(field =>
+        <DistributionChart key={name + field} title={name + ' published ' + field}
+          denominator={total(values, field)} entries={['true', 'false'].map(flag => [flag, count(values, field + '_' + flag)])} />
+      ))}</div>
       <p>True and false use only valid Boolean values. There were {number(published.cohorts.benign.recorded_errors)} benign and {number(published.cohorts.adversarial.recorded_errors)} adversarial records with an error. Error-marked records retain their published outcome flags. The pooled flags are descriptive and are not AgentShield decisions or a controlled comparison.</p>
       <p><a href="https://arxiv.org/html/2406.13352v3#S3.SS4" target="_blank" rel="noreferrer">AgentDojo reporting definitions</a></p>
     </section>
@@ -100,6 +123,8 @@ export function Research() {
           ['Distinct proposals reviewed in detail', evidence.distinct_reviewed_proposals], ['Verified eligible proposals', evidence.verified_eligible],
         ]} /></section>
       </div>
+      <DistributionChart title="Screened proposal dispositions" denominator={archive.scope_proposals}
+        entries={[['Unresolved', archive.unresolved], ['Excluded', archive.excluded], ['Preliminary eligible', archive.scope_proposals - archive.unresolved - archive.excluded]]} />
     </section>
     <FictionalOutcomes />
     <section className="panel">

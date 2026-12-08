@@ -188,3 +188,12 @@ details.panel > p, details.panel > button { margin-top: 10px; }
 .evidence-count { display: contents; }
 .evidence-bar { display: flex; overflow: hidden; height: 10px; margin: 16px 0; border-radius: 5px; background: #627594; }
 .evidence-bar > span { background: var(--blue); }
+
+.dataset-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.dataset-filters select { width: 100%; min-width: 0; }
+.distribution { min-width: 0; margin: 12px 0; }
+.distribution figcaption { font-weight: 650; }
+.distribution ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.distribution li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; overflow-wrap: anywhere; }
+.distribution-track { grid-column: 1 / -1; height: 6px; background: #293d5c; border-radius: 4px; overflow: hidden; }
+.distribution-track span { display: block; height: 100%; background: var(--blue); }

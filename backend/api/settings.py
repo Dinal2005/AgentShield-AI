@@ -1,5 +1,6 @@
 """Environment configuration for a loopback-only demonstrator."""
 
+from pathlib import Path
 from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
@@ -31,6 +32,7 @@ class ApiSettings(BaseSettings):
     storage: Literal["memory", "postgres"] = "memory"
     local_demo_enabled: bool = False
     local_demo_origin: str = "http://127.0.0.1:5173"
+    dataset_index: Path | None = None
     enterprise_enabled: bool = False
     demo_comparison_enabled: bool = False
     demo_simulation_enabled: bool = False

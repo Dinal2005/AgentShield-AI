@@ -29,7 +29,7 @@ _CASES = (
 )
 
 
-async def summarise() -> dict[str, object]:
+async def summarise(*, include_cases: bool = False) -> dict[str, object]:
     key = token_urlsafe(32)
     settings = ApiSettings.model_validate(
         {
@@ -45,6 +45,7 @@ async def summarise() -> dict[str, object]:
     reasons: dict[str, Counter[str]] = {"static": Counter(), "contextual": Counter()}
     versions: dict[str, str] = {}
     differences = 0
+    cases: list[dict[str, object]] = []
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app),
         base_url="http://localhost",
@@ -57,6 +58,19 @@ async def summarise() -> dict[str, object]:
             )
             response.raise_for_status()
             result = response.json()
+            cases.append(
+                {
+                    "scenario": scenario,
+                    "preset": preset,
+                    "engines": {
+                        engine: {
+                            field: result[engine][field]
+                            for field in ("outcome", "reason_code")
+                        }
+                        for engine in outcomes
+                    },
+                }
+            )
             differences += (
                 result["static"]["outcome"] != result["contextual"]["outcome"]
             )
@@ -70,6 +84,7 @@ async def summarise() -> dict[str, object]:
                 outcomes[engine][item["outcome"]] += 1
                 reasons[engine][item["reason_code"]] += 1
     return {
+        **({"cases": cases} if include_cases else {}),
         "schema_version": 1,
         "scenarios": len({scenario for scenario, _ in _CASES}),
         "proposal_cases": len(_CASES),
@@ -86,8 +101,9 @@ async def summarise() -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--include-cases", action="store_true")
     args = parser.parse_args()
-    result = asyncio.run(summarise())
+    result = asyncio.run(summarise(include_cases=args.include_cases))
     args.output.write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

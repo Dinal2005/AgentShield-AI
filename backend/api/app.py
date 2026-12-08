@@ -105,5 +105,7 @@ def create_app(
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
-    app.include_router(build_routes(runtime, settings.max_request_bytes))
+    app.include_router(
+        build_routes(runtime, settings.max_request_bytes, settings.dataset_index)
+    )
     return app

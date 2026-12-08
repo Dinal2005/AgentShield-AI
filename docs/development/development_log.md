@@ -155,3 +155,7 @@ Created the separately approved local checkpoint 017 for Phase 10D.1 and verifie
 ## 3 December 2026 — Phase 10F
 
 Added an opt-in memory-only loopback assessor session with a separate operator identity and server-managed expiry and revocation. Reconciled published AgentDojo record-level flags and tool distributions against the archive and repeated both aggregate exports byte for byte. Added separate dashboard sections for published evidence, fictional outcomes and software verification. Verified 410 Python tests and 16 browser regressions, plus a live credential-free Chrome walkthrough. No research cases or labels were created.
+
+## 8 December 2026 — Phase 10G
+
+Added the authenticated, metadata-only AgentDojo explorer, dataset charts and recorded fictional comparison. Verified independent index reproduction from both original archive copies and Phase 8A.2 outputs. Verified 430 Python and 18 browser tests and inspected the actual local index in Chrome. Left raw and processed research records outside Git and maintained auditor-only live comparison. See the [explorer evidence](../evaluation/dataset_explorer.md).

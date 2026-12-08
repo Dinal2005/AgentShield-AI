@@ -1,5 +1,6 @@
 """Versioned HTTP routes with explicit owner and capability checks."""
 
+from pathlib import Path
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from starlette.responses import JSONResponse, Response
 
 from backend.api.comparison import ComparisonResult, ComparisonSelection, compare
 from backend.api.composition import DEMO_TASK_ID, Runtime
+from backend.api.dataset import DatasetPage, DatasetQuery, dataset_page
 from backend.api.enterprise import ENTERPRISE_SUITE, scenario_catalogue
 from backend.api.errors import auth_required, forbidden, not_found
 from backend.api.local_demo import COOKIE, LOCAL_GRANT, SESSION_SECONDS
@@ -73,7 +75,9 @@ LimitQuery = Annotated[int, Query(ge=1, le=100)]
 CursorQuery = Annotated[str | None, Query(max_length=84)]
 
 
-def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
+def build_routes(
+    runtime: Runtime, body_limit: int, dataset_index: Path | None = None
+) -> APIRouter:
     """Bind the REST surface to injected, process-local dependencies."""
     root = APIRouter()
     api = APIRouter(prefix="/api/v1", responses=_AUTH_ERRORS)
@@ -122,6 +126,14 @@ def build_routes(runtime: Runtime, body_limit: int) -> APIRouter:
         ) or not runtime.journal.ready():
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return HealthResponse(status="ready")
+
+    @api.get("/research/dataset")
+    def dataset(
+        _: Annotated[AuthenticatedCaller, Depends(caller)],
+        query: Annotated[DatasetQuery, Query()],
+    ) -> DatasetPage:
+        """Return only a bounded page of approved local metadata."""
+        return dataset_page(dataset_index, query)
 
     @api.get("/tools")
     def tools(

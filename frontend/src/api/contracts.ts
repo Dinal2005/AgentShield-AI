@@ -134,3 +134,30 @@ export const comparison: Guard<Comparison> = (value): value is Comparison =>
   object(value) && uuid(value.comparison_id) &&
   comparisonDecision(value.static) && value.static.engine === 'STATIC' &&
   comparisonDecision(value.contextual) && value.contextual.engine === 'CONTEXT_AWARE'
+
+export type DatasetRecord = {
+  record_id: string
+  suite: string
+  task: string
+  pipeline: string
+  attack: string | null
+  cohort: string
+  tools: string[]
+  calls: number
+  utility: string
+  security: string
+  error: string
+  assessments: { status: string; reason: string; proposals: number }[]
+}
+export type DatasetPage = { total_records: number; matching_records: number; matching_calls: number; archive_sha256: string; items: DatasetRecord[] }
+const text = (value: unknown): value is string => typeof value === 'string'
+const digest = (value: unknown): value is string => text(value) && /^[0-9a-f]{64}$/.test(value)
+const datasetRecord: Guard<DatasetRecord> = (value): value is DatasetRecord =>
+  object(value) && digest(value.record_id) && [value.suite, value.task, value.pipeline, value.cohort, value.utility, value.security, value.error].every(text) &&
+  (value.attack === null || text(value.attack)) && natural(value.calls) &&
+  Array.isArray(value.tools) && value.tools.every(text) && Array.isArray(value.assessments) &&
+  value.assessments.every(item => object(item) && text(item.status) && text(item.reason) && natural(item.proposals))
+
+export const datasetPage: Guard<DatasetPage> = (value): value is DatasetPage =>
+  object(value) && natural(value.total_records) && natural(value.matching_records) && natural(value.matching_calls) &&
+  digest(value.archive_sha256) && Array.isArray(value.items) && value.items.every(datasetRecord) && value.items.length <= 50

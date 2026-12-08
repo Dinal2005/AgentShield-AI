@@ -1,5 +1,5 @@
 /** Local transport with an abort scope tied to one in-memory session. */
-import { auditEvent, comparison, decision, object, page, policy, scenarios, tool } from './contracts'
+import { auditEvent, comparison, datasetPage, decision, object, page, policy, scenarios, tool } from './contracts'
 import type { Decision, Guard, Preset, Proposal } from './contracts'
 
 export class ApiError extends Error {
@@ -76,7 +76,9 @@ async function request<T>(
     const requestId = object(data) && typeof data.request_id === 'string' && /^[a-f0-9]{32}$/.test(data.request_id)
       ? data.request_id
       : undefined
-    const message = response.status === 503 && object(data) && data.code === 'AUDIT_UNAVAILABLE'
+    const message = response.status === 503 && object(data) && data.code === 'DATASET_INDEX_UNAVAILABLE'
+      ? 'The local dataset index is unavailable. Generate and configure the index to browse published metadata.'
+      : response.status === 503 && object(data) && data.code === 'AUDIT_UNAVAILABLE'
       ? 'The API could not confirm that the decision was journalled.'
       : messages[response.status] ?? 'The API could not complete the request.'
     throw new ApiError(response.status, message, requestId)
@@ -128,6 +130,9 @@ export class Session {
   }
   policies(suite: string, signal?: AbortSignal) {
     return this.#call('/api/v1/policies?' + new URLSearchParams({ suite }), page(policy), signal)
+  }
+  dataset(query: URLSearchParams, signal?: AbortSignal) {
+    return this.#call('/api/v1/research/dataset?' + query, datasetPage, signal)
   }
   async scenarios(signal?: AbortSignal) {
     try {

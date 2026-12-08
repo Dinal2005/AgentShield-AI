@@ -8,7 +8,7 @@ if (!['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname) ||
   throw new Error('Development proxy requires an explicit loopback origin.')
 }
 const proxy = {
-  '^/api/v1/(?:tools|policies|authorisations|audit-events|demo/(?:scenarios|comparison|session(?:/end)?)|decisions/[0-9a-f-]{36})(?:\\?|$)': { target, changeOrigin: true },
+  '^/api/v1/(?:tools|policies|authorisations|audit-events|research/dataset|demo/(?:scenarios|comparison|session(?:/end)?)|decisions/[0-9a-f-]{36})(?:\\?|$)': { target, changeOrigin: true },
   '^/health(?:\\?|$)': { target, changeOrigin: true },
 }
 export default defineConfig({

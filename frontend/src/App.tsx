@@ -1,8 +1,9 @@
-import { Activity, Boxes, FlaskConical, History as HistoryIcon, LayoutDashboard, ListChecks, LockKeyhole, LogOut, Menu, Scale, Server, ShieldCheck, X } from 'lucide-react'
+import { Activity, Boxes, Database, FlaskConical, History as HistoryIcon, LayoutDashboard, ListChecks, LockKeyhole, LogOut, Menu, Scale, Server, ShieldCheck, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { cancelled, displayError, health, localSession, Session } from './api/client'
 import type { Decision, Tool } from './api/contracts'
+import { DatasetExplorer } from './dataset'
 import { Research } from './research'
 import { Policies, System } from './information'
 import { EnterprisePlayground } from './enterprise'
@@ -15,6 +16,7 @@ const links = [
   { id: 'audit', name: 'Audit Logs', Icon: ListChecks },
   { id: 'policy', name: 'Policy Comparison', Icon: Scale },
   { id: 'research', name: 'Research Evaluation', Icon: FlaskConical },
+  { id: 'dataset', name: 'AgentDojo Dataset Explorer', Icon: Database },
   { id: 'system', name: 'System Information', Icon: Server },
 ] as const
 
@@ -139,10 +141,11 @@ function Workspace({ session, tools, logout, status, refresh }: {
     overview: <Overview session={session} tools={tools} decisions={decisions} connectivity={connectivity} refresh={refresh} />,
     playground: <EnterprisePlayground session={session} tools={tools} record={record} />,
     history: <History key={current.id} session={session} decisions={decisions} initialId={current.id} />,
-    audit: <Audit session={session} />,
+    audit: <Audit session={session} decisions={decisions} />,
     policy: <Policies session={session} />,
     research: <Research />,
-    system: <System connectivity={connectivity} refresh={refresh} />,
+    dataset: <DatasetExplorer session={session} />,
+    system: <System connectivity={connectivity} refresh={refresh} local={session.local} />,
   }
 
   return <div className="workspace" onKeyDown={event => {
